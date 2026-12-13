@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Test sources">
+      <UniqueIdentifier>{1f9c2a4e-7b3d-4e8a-9c5f-2d6b8a0e4c31}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tested CPP sources">
+      <UniqueIdentifier>{9e4b7c2d-5a1f-4b6e-8d0c-3f2a6b9e1d74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="linux">
+      <UniqueIdentifier>{584d279a-2498-4c42-a173-eba545b5ad44}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\tests\test_framework.h">
+      <Filter>Test sources</Filter>
+    </None>
+    <None Include="..\tests\test_util.h">
+      <Filter>Test sources</Filter>
+    </None>
+    <None Include="..\linux\run_tests.sh">
+      <Filter>linux</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\CPP_sources\bedlam.h">
+      <Filter>Tested CPP sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CPP_sources\bedlam_draw.h">
+      <Filter>Tested CPP sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CPP_sources\bin_file.h">
+      <Filter>Tested CPP sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CPP_sources\exported_func.h">
+      <Filter>Tested CPP sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CPP_sources\file.h">
+      <Filter>Tested CPP sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CPP_sources\helper.h">
+      <Filter>Tested CPP sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CPP_sources\render_position.h">
+      <Filter>Tested CPP sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CPP_sources\resolutions.h">
+      <Filter>Tested CPP sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CPP_sources\save.h">
+      <Filter>Tested CPP sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CPP_sources\tiles.h">
+      <Filter>Tested CPP sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CPP_sources\wav.h">
+      <Filter>Tested CPP sources</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\CPP_sources\bin_file.cpp">
+      <Filter>Tested CPP sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CPP_sources\exported_func.cpp">
+      <Filter>Tested CPP sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CPP_sources\file.cpp">
+      <Filter>Tested CPP sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CPP_sources\helper.cpp">
+      <Filter>Tested CPP sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CPP_sources\render_position.cpp">
+      <Filter>Tested CPP sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CPP_sources\resolutions.cpp">
+      <Filter>Tested CPP sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CPP_sources\save.cpp">
+      <Filter>Tested CPP sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CPP_sources\wav.cpp">
+      <Filter>Tested CPP sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\tests\main.cpp">
+      <Filter>Test sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\tests\test_bin_file.cpp">
+      <Filter>Test sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\tests\test_exported_func.cpp">
+      <Filter>Test sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\tests\test_file.cpp">
+      <Filter>Test sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\tests\test_helper.cpp">
+      <Filter>Test sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\tests\test_render_position.cpp">
+      <Filter>Test sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\tests\test_resolutions.cpp">
+      <Filter>Test sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\tests\test_save.cpp">
+      <Filter>Test sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\tests\test_wav.cpp">
+      <Filter>Test sources</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

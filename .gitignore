@@ -25,6 +25,10 @@ vc2019/.vscode/
 vc2019/Debug*/
 vc2019/Release*/
 
+# Linux test artifacts
+linux/bedlam_tests
+linux/o_tests/
+
 # Temporary and backup files
 *.bak
 *.cbTemp

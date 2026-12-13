@@ -27,9 +27,11 @@ Read this file before making changes.
 | `libsmacker-1.2.0/` | Vendored third-party Smacker video decoder | Do not modify unless fixing a specific integration bug |
 | `SDL2/`, `SDL2_mixer/` | Bundled Windows headers and libraries | Third-party; never edit |
 | `vs2019/` | Visual Studio solution and project, Win32/x86 only, MASM enabled | Register every new C++ file here |
-| `linux/` | `prepare.sh`, `compile.sh`, Linux build documentation | Second supported build system |
-| `.github/workflows/` | CI for Windows (MSBuild) and Linux (i386) builds, triggered on push and PR to `master` | Keep both workflows working |
+| `linux/` | `prepare.sh`, `compile.sh`, `run_tests.sh`, Linux build documentation | Second supported build system |
+| `tests/` | Self-contained test suite: custom framework (`test_framework.h`) plus unit and integration tests for the pure C++ parts of the engine | Add new `test_*.cpp` files here and register them in `vs2019/BedlamTests.vcxproj` and `linux/run_tests.sh` |
+| `.github/workflows/` | CI workflows: game builds (MSBuild, LinuxBuild) and test runs (WindowsTests, LinuxTests), triggered on push and PR to `master` | Keep all four workflows working |
 | `README.md` | User-facing build and run instructions | Update when build or run steps change |
+| `doc/` | Project documentation | Update when the documented processes change |
 
 ## 3. Assembly/C++ boundary (read before touching either side)
 
@@ -99,11 +101,30 @@ GitHub Actions verify the other one on the pull request.
    verify ABI-affecting changes **on both platforms** before opening a PR —
    locally where possible, otherwise through the corresponding CI job.
 
+### Tests
+
+- Windows: build the test project with
+  `msbuild /m /p:Configuration=Release vs2019/BedlamTests.vcxproj` (or
+  `Debug`), then run `vs2019/<Configuration>/BedlamTests.exe`. An `SDL2.dll`
+  must sit next to the executable; copy it from an original Bedlam folder or
+  from an SDL2 release. See `doc/tests.md`.
+- Linux: `cd linux && chmod +x run_tests.sh && ./run_tests.sh`.
+- The suite needs neither the game objects nor the original game files: every
+  fixture is generated at runtime. The test binary prints one line per test
+  case and exits with a non-zero status when an assertion fails.
+
 ### CI verification
 
-- Both workflows (`.github/workflows/msbuild.yml` and
-  `.github/workflows/linuxbuild.yml`) run on pushes and pull requests
-  targeting `master` in the repository that contains the workflow.
+- Four workflows run on pushes and pull requests targeting `master` in the
+  repository that contains them:
+  - `.github/workflows/msbuild.yml` (MSBuild) and
+    `.github/workflows/linuxbuild.yml` (LinuxBuild) build and package the
+    game; they do not run the tests.
+  - `.github/workflows/windowstests.yml` (WindowsTests) builds
+    `vs2019/BedlamTests.vcxproj` in Debug and Release and runs the test
+    binary; it downloads a prebuilt `SDL2.dll` at runtime.
+  - `.github/workflows/linuxtests.yml` (LinuxTests) prepares the toolchain
+    with `linux/prepare.sh` and runs `linux/run_tests.sh`.
 - Pushing a feature branch alone does **not** trigger CI: open a PR to
   `master`. Contributors working in a fork can open a PR to the `master` of
   their fork to see both jobs in their own Actions tab; a PR to upstream
@@ -111,7 +132,8 @@ GitHub Actions verify the other one on the pull request.
   first-time fork contributors may need maintainer approval before running.
 - Windows CI is self-contained: the SDL2/SDL2_mixer x86 `.lib` files are
   committed under `SDL2/lib/x86` and `SDL2_mixer/lib/x86`, so no local
-  Windows machine is needed for that job.
+  Windows machine is needed for those jobs; WindowsTests downloads only the
+  `SDL2.dll` runtime at job time.
 - Check results on the Actions tab of the relevant repository or through the
   GitHub API (`GET /repos/8street/Bedlam/actions/runs?event=pull_request`);
   adjust the repository path for a fork. The `gh` CLI is not required.
@@ -159,6 +181,23 @@ GitHub Actions verify the other one on the pull request.
 - Do not write tests for the decompiled assembly in `ASM_sources/` or for
   generated `*.inc` data; validate ASM changes through both build
   configurations and manual runs with original game files.
+- The suite lives in `tests/` and uses a custom framework
+  (`tests/test_framework.h`): a `TEST()` macro and `CHECK`, `CHECK_EQ`,
+  `CHECK_NE`, `CHECK_FALSE` assertions. The entry point is `tests/main.cpp`;
+  fixture helpers are in `tests/test_util.h`. There is no third-party test
+  framework and no NuGet dependency; do not add one.
+- Register every new `tests/test_*.cpp` in **both** build systems:
+  `vs2019/BedlamTests.vcxproj` (and `BedlamTests.vcxproj.filters`) and the
+  source list in `linux/run_tests.sh`.
+- The test target defines `SDL_MAIN_HANDLED`, uses no MASM, and links only
+  the committed SDL2/SDL2_mixer import libraries. Do not link the game
+  sources or `SDL2main` into it.
+- Tests must not exercise engine paths that terminate the process
+  (for example the `exit(404)` in `File::load_from_disk`): write the
+  fixtures before constructing the object under test.
+- Tests pin current engine behavior as the specification, including original
+  quirks; when a quirk looks wrong, document it in the test instead of
+  silently changing the engine.
 
 ### Diagnostics
 
@@ -218,16 +257,20 @@ GitHub Actions verify the other one on the pull request.
 - Never commit binaries, `.dll`/`.exe` files, IDE user settings, build
   output, or game assets. Most of these are already covered by
   `.gitignore`; check `git status` before committing.
-- Update `README.md` and/or `linux/readme.md` whenever build or run
-  instructions change.
+- Update `README.md`, `doc/tests.md`, and/or `linux/readme.md` whenever build
+  or run instructions change.
 
 ## 9. Review checklist
 
 - [ ] Both Win32 and Linux i386 builds pass — locally where available and via
       GitHub Actions on the PR — or the PR explains why one was unavailable.
+- [ ] WindowsTests and LinuxTests pass on the PR; the game build workflows do
+      not run the tests, so a green build alone does not prove the suite
+      passes.
 - [ ] Every `extern "C"` declaration matches between C++ headers and `bedlam.inc`.
 - [ ] No unintended edits to `bedlam_data.inc`, `SDL2/`, `SDL2_mixer/`, or `libsmacker-1.2.0/`.
-- [ ] New source files are registered in the Visual Studio project.
+- [ ] New source files are registered in the Visual Studio project; new test
+      files are also registered in `BedlamTests.vcxproj` and `linux/run_tests.sh`.
 - [ ] Touched C++ files match `.clang-format`; ASM/data files have minimal diffs.
 - [ ] Behavior changes are documented and tested with original game files.
 - [ ] No generated files, binaries, or proprietary assets are staged.
