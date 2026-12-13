@@ -178,23 +178,27 @@ inline void draw_tile_rle16(const uint8_t *src, uint8_t *dst, int height, const 
                 // zero length run still draws one pixel and then wraps the 32
                 // bit counter.
                 size_t remaining = length;
-                // Process 4 pixels per iteration
-                while (remaining >= 4)
+                // Process 8 pixels per iteration
+                while (remaining >= 8)
                 {
                     dst[0] = palette[src[0]];
                     dst[1] = palette[src[1]];
                     dst[2] = palette[src[2]];
                     dst[3] = palette[src[3]];
-                    src += 4;
-                    dst += 4;
-                    remaining -= 4;
+                    dst[4] = palette[src[4]];
+                    dst[5] = palette[src[5]];
+                    dst[6] = palette[src[6]];
+                    dst[7] = palette[src[7]];
+                    src += 8;
+                    dst += 8;
+                    remaining -= 8;
                 }
 
-                // Handle leftover 0–3 pixels
-                while (remaining--)
+                // Handle leftover 0–7 pixels
+                do
                 {
                     *dst++ = palette[*src++];
-                }
+                } while (remaining--);
             }
             if (command & RLE16_END_OF_ROW)
                 break;
