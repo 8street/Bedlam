@@ -24,7 +24,6 @@ void draw_IMG_in_buffer(
     const uint8_t *v13; // esi
     uint8_t *v14;       // edi
     int v16;            // ebx
-    bool v17;           // zf
     int v18;            // ecx
     int i;              // ecx
     int v20;            // ecx
@@ -144,7 +143,6 @@ void draw_IMG_in_buffer(
             }
             else
             {
-                v17 = transparent1 == 0;
                 if (transparent1)
                 {
                     do
@@ -166,20 +164,20 @@ void draw_IMG_in_buffer(
                 }
                 else
                 {
+                    // Original ASM (loc_401EE7): "rep movsb; jnz" copies exactly
+                    // one row per iteration (ECX is 0 after rep, so the jnz is
+                    // dead), then restores the row start, adds 640 and decrements
+                    // the height. The previous decompilation kept a redundant
+                    // inner loop whose condition variable was overwritten after
+                    // the first row, which spun forever on multi-row images.
                     do
                     {
                         v30 = img_x_size1;
                         v26 = v14;
-                        do
-                        {
-                            memcpy(v14, v13, img_x_size1);
-                            v13 += img_x_size1;
-                            v14 += img_x_size1;
-                            img_x_size1 = 0;
-                        } while (!v17);
+                        memcpy(v14, v13, v30);
+                        v13 += v30;
                         v14 = v26 + 640;
-                        img_x_size1 = v30;
-                        v17 = --v16 == 0;
+                        --v16;
                     } while (v16);
                 }
             }
