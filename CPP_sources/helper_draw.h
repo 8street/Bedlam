@@ -168,7 +168,7 @@ inline void draw_tile_rle16(const uint8_t *src, uint8_t *dst, int height, const 
         while (true)
         {
             const uint16_t command = read_header_word(src);
-            const int length = command & RLE16_LENGTH_MASK;
+            const size_t length = command & RLE16_LENGTH_MASK;
             if (command & RLE16_SKIP)
             {
                 dst += length;
@@ -178,7 +178,7 @@ inline void draw_tile_rle16(const uint8_t *src, uint8_t *dst, int height, const 
                 // do/while quirk of the original dec ecx / jnz (00401644): a
                 // zero length run still draws one pixel and then wraps the 32
                 // bit counter.
-                uint32_t remaining = static_cast<uint32_t>(length);
+                size_t remaining = length;
                 do
                 {
                     *dst++ = palette[*src++];
@@ -231,14 +231,14 @@ inline void draw_tile_rle8(const uint8_t *src, uint8_t *dst, int height, const u
         while (true)
         {
             const uint8_t command = *src++;
-            const int length = (command & RLE8_LENGTH_MASK) + 1;
+            const size_t length = (command & RLE8_LENGTH_MASK) + 1;
             if (command & RLE8_SKIP)
             {
                 dst += length;
             }
             else
             {
-                for (int i = 0; i < length; ++i)
+                for (size_t i = 0; i < length; ++i)
                     *dst++ = palette[*src++];
             }
             if (command & RLE8_END_OF_ROW)
