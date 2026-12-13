@@ -1,5 +1,9 @@
 #pragma once
 #include "file.h"
+    const uint8_t *entry = &bin_ptr[4 * img + 2];
+    std::memcpy(&offset, entry, sizeof(offset));
+    return entry + offset;
+}
 
 class BIN_File : public File
 {
