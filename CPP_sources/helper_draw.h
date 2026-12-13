@@ -15,7 +15,7 @@ constexpr int BIN_ROW_STRIDE = 640;
 // Raw image (header flag bit 0 clear): width bytes per row are copied as-is.
 // With transparent != 0 a zero source byte leaves the destination byte
 // untouched instead of being written (00401ECE / 00401EE7).
-void draw_image_raw(const uint8_t *src, uint8_t *dst, int width, int height, bool transparent);
+void draw_image_raw(const uint8_t *src, uint8_t *dst, size_t width, int height, bool transparent);
 
 // RLE16 image (header flag bit 0 set), transparent mode: literal runs copy
 // source bytes verbatim, skip runs move the destination forward without

@@ -27,9 +27,9 @@ namespace
     // source byte is zero, which is how the original draws transparent pixels
     // (00401ED0). The plain 64x64 tile of draw_tile uses the same per pixel
     // test (00401611).
-    void copy_row_skipping_zeros(const uint8_t *src, uint8_t *dst, int width)
+    void copy_row_skipping_zeros(const uint8_t *src, uint8_t *dst, size_t width)
     {
-        for (int x = 0; x < width; ++x)
+        for (size_t x = 0; x < width; ++x)
         {
             if (src[x] != 0)
                 dst[x] = src[x];
@@ -37,14 +37,14 @@ namespace
     }
 } // namespace
 
-void draw_image_raw(const uint8_t *src, uint8_t *dst, int width, int height, bool transparent)
+void draw_image_raw(const uint8_t *src, uint8_t *dst, size_t width, int height, bool transparent)
 {
     for (int row = 0; row < height; ++row)
     {
         if (transparent)
             copy_row_skipping_zeros(src, dst, width);
         else
-            memcpy(dst, src, static_cast<size_t>(width));
+            memcpy(dst, src, width);
         src += width;
         dst += BIN_ROW_STRIDE;
     }
@@ -58,7 +58,7 @@ void draw_image_rle16_transparent(const uint8_t *src, uint8_t *dst, int height)
         while (true)
         {
             const uint16_t command = read_header_word(src);
-            const int length = command & RLE16_LENGTH_MASK;
+            const size_t length = command & RLE16_LENGTH_MASK;
             if (command & RLE16_SKIP)
             {
                 dst += length;
@@ -67,7 +67,7 @@ void draw_image_rle16_transparent(const uint8_t *src, uint8_t *dst, int height)
             {
                 // The original copies length / 2 words and, for an odd length,
                 // one more byte (00401F04), i.e. the whole run verbatim.
-                memcpy(dst, src, static_cast<size_t>(length));
+                memcpy(dst, src, length);
                 src += length;
                 dst += length;
             }
@@ -143,7 +143,7 @@ void draw_tile_rle16_no_palette(const uint8_t *src, uint8_t *dst, int height)
         while (true)
         {
             const uint16_t command = read_header_word(src);
-            const int length = command & RLE16_LENGTH_MASK;
+            const size_t length = command & RLE16_LENGTH_MASK;
             if (command & RLE16_SKIP)
             {
                 dst += length;
@@ -152,7 +152,7 @@ void draw_tile_rle16_no_palette(const uint8_t *src, uint8_t *dst, int height)
             {
                 // The original copies a byte, a word and dwords depending on
                 // the low bits of length (00401574), i.e. length bytes exactly.
-                memcpy(dst, src, static_cast<size_t>(length));
+                memcpy(dst, src, length);
                 src += length;
                 dst += length;
             }
@@ -196,14 +196,14 @@ void draw_tile_rle8_no_palette(const uint8_t *src, uint8_t *dst, int height)
         while (true)
         {
             const uint8_t command = *src++;
-            const int length = (command & RLE8_LENGTH_MASK) + 1;
+            const size_t length = (command & RLE8_LENGTH_MASK) + 1;
             if (command & RLE8_SKIP)
             {
                 dst += length;
             }
             else
             {
-                memcpy(dst, src, static_cast<size_t>(length));
+                memcpy(dst, src, length);
                 src += length;
                 dst += length;
             }
