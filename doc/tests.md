@@ -16,4 +16,4 @@ chmod +x run_tests.sh
 ./run_tests.sh
 ```
 
-The test binary prints one line per test case and exits with a non-zero status when an assertion fails. Both CI jobs run the suite after building.
+The test binary prints one line per test case and exits with a non-zero status when an assertion fails. CI runs the suite in dedicated workflows: **WindowsTests** builds and runs BedlamTests.exe in both Debug and Release, **LinuxTests** builds and runs it via linux/run_tests.sh. The game build workflows (MSBuild, LinuxBuild) do not run the tests.

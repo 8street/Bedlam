@@ -21,20 +21,12 @@ jobs:
     - name: Change compile.sh permissions
       run: chmod +x ./linux/compile.sh
 
-    - name: Change run_tests.sh permissions
-      run: chmod +x ./linux/run_tests.sh
-
     - name: Prepare
       run: ./linux/prepare.sh
       shell: bash
 
     - name: Compile
       run: ./compile.sh
-      working-directory: linux
-      shell: bash
-
-    - name: Run tests
-      run: ./run_tests.sh
       working-directory: linux
       shell: bash
 

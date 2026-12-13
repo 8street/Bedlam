@@ -36,22 +36,6 @@ jobs:
       # See https://docs.microsoft.com/visualstudio/msbuild/msbuild-command-line-reference
       run: msbuild /m /p:Configuration=${{env.BUILD_CONFIGURATION}} ${{env.SOLUTION_FILE_PATH}}
 
-    - name: Download SDL2 runtime DLL
-      working-directory: ${{env.GITHUB_WORKSPACE}}
-      # The test binary only imports SDL2.dll (SDL2_mixer is header-only for the
-      # tested code), so the small prebuilt x86 runtime zip is enough. SDL 2.30.2
-      # satisfies the SDL >= 2.0.12 requirement of the engine.
-      run: |
-        Invoke-WebRequest -Uri "https://github.com/libsdl-org/SDL/releases/download/release-2.30.2/SDL2-2.30.2-win32-x86.zip" -OutFile SDL2-runtime.zip
-        Expand-Archive -Path SDL2-runtime.zip -DestinationPath SDL2-runtime
-        Copy-Item SDL2-runtime\SDL2.dll "vs2019\${{env.BUILD_CONFIGURATION}}\"
-
-    - name: Run tests
-      working-directory: ${{env.GITHUB_WORKSPACE}}
-      # The test binary is self-contained: it generates its fixtures at runtime
-      # and exits non-zero when an assertion fails.
-      run: ./vs2019/${{env.BUILD_CONFIGURATION}}/BedlamTests.exe
-
     - uses: actions/upload-artifact@v4
       with:
        name: bedlam.windows.x86

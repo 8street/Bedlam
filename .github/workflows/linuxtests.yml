@@ -1,0 +1,31 @@
+name: LinuxTests
+
+#on: [push]
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v2
+
+    - name: Change prepare.sh permissions
+      run: chmod +x ./linux/prepare.sh
+
+    - name: Change run_tests.sh permissions
+      run: chmod +x ./linux/run_tests.sh
+
+    - name: Prepare
+      run: ./linux/prepare.sh
+      shell: bash
+
+    - name: Run tests
+      run: ./run_tests.sh
+      working-directory: linux
+      shell: bash
