@@ -130,7 +130,7 @@ void draw_IMG_in_buffer(
     if (width == 0 || height == 0)
         return;
 
-    uint8_t *dst = &buffer[BIN_ROW_STRIDE * y_pos + x_pos];
+    uint8_t *dst = &buffer[ORIGINAL_GAME_WIDTH * y_pos + x_pos];
     const bool transparent_pixels = transparent != 0;
 
     if (header_flags & IMAGE_FLAG_RLE)
@@ -169,7 +169,7 @@ void draw_tile(int32_t img_num, int32_t ofst, uint8_t *palette, uint8_t *screen_
     if (width == 0 || height == 0)
         return;
 
-    uint8_t *dst = &screen_pos[BIN_ROW_STRIDE * y + x];
+    uint8_t *dst = &screen_pos[ORIGINAL_GAME_WIDTH * y + x];
 
     if (size >= TILE_SIZE_8BIT_RLE)
     {

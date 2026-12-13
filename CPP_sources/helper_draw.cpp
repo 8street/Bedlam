@@ -2,6 +2,7 @@
 
 #include <cstring>
 
+#include "bedlam_draw.h" // ORIGINAL_GAME_WIDTH, the BIN row stride
 #include "helper.h"
 
 namespace
@@ -46,7 +47,7 @@ void draw_image_raw(const uint8_t *src, uint8_t *dst, size_t width, int height, 
         else
             memcpy(dst, src, width);
         src += width;
-        dst += BIN_ROW_STRIDE;
+        dst += ORIGINAL_GAME_WIDTH;
     }
 }
 
@@ -74,7 +75,7 @@ void draw_image_rle16_transparent(const uint8_t *src, uint8_t *dst, int height)
             if (command & RLE16_END_OF_ROW)
                 break;
         }
-        dst = row_start + BIN_ROW_STRIDE;
+        dst = row_start + ORIGINAL_GAME_WIDTH;
     }
 }
 
@@ -100,7 +101,7 @@ void draw_image_rle16_opaque(const uint8_t *src, uint8_t *dst, int height)
             if (command & RLE16_END_OF_ROW)
                 break;
         }
-        dst = row_start + BIN_ROW_STRIDE;
+        dst = row_start + ORIGINAL_GAME_WIDTH;
     }
 }
 
@@ -131,7 +132,7 @@ void draw_tile_rle16(const uint8_t *src, uint8_t *dst, int height, const uint8_t
             if (command & RLE16_END_OF_ROW)
                 break;
         }
-        dst = row_start + BIN_ROW_STRIDE;
+        dst = row_start + ORIGINAL_GAME_WIDTH;
     }
 }
 
@@ -159,7 +160,7 @@ void draw_tile_rle16_no_palette(const uint8_t *src, uint8_t *dst, int height)
             if (command & RLE16_END_OF_ROW)
                 break;
         }
-        dst = row_start + BIN_ROW_STRIDE;
+        dst = row_start + ORIGINAL_GAME_WIDTH;
     }
 }
 
@@ -184,7 +185,7 @@ void draw_tile_rle8(const uint8_t *src, uint8_t *dst, int height, const uint8_t 
             if (command & RLE8_END_OF_ROW)
                 break;
         }
-        dst = row_start + BIN_ROW_STRIDE;
+        dst = row_start + ORIGINAL_GAME_WIDTH;
     }
 }
 
@@ -210,7 +211,7 @@ void draw_tile_rle8_no_palette(const uint8_t *src, uint8_t *dst, int height)
             if (command & RLE8_END_OF_ROW)
                 break;
         }
-        dst = row_start + BIN_ROW_STRIDE;
+        dst = row_start + ORIGINAL_GAME_WIDTH;
     }
 }
 
@@ -221,6 +222,6 @@ void draw_tile_plain(const uint8_t *src, uint8_t *dst)
     {
         copy_row_skipping_zeros(src, dst, 64);
         src += 64;
-        dst += BIN_ROW_STRIDE;
+        dst += ORIGINAL_GAME_WIDTH;
     }
 }

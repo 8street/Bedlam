@@ -8,9 +8,8 @@
 // rendered pixel. The decoders advance their own copies of both pointers.
 //
 // Every decoder draws into a fixed 640 byte wide buffer: successive rows start
-// this many bytes apart (the 0x280 stride of the original, not the width of the
-// wider GAME_SCREEN_PTR buffer).
-constexpr int BIN_ROW_STRIDE = 640;
+// ORIGINAL_GAME_WIDTH bytes apart (the 0x280 stride of the original, not the
+// width of the wider GAME_SCREEN_PTR buffer).
 
 // Raw image (header flag bit 0 clear): width bytes per row are copied as-is.
 // With transparent != 0 a zero source byte leaves the destination byte
