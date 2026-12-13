@@ -49,7 +49,3 @@ You can download binary file from [releases](https://github.com/8street/Bedlam/r
 You need to install SDL i686 v2.0.12 or above and SDL_mixer i686 to run game. How to do this, see the readme above.
 
 To work save files run "chmod 755 %folder%" for SAVES folder in Bedlam directory. This folder will created after first run bedlam game.
-
-# Testing
-
-See [doc/tests.md](doc/tests.md).
