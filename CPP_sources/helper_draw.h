@@ -175,14 +175,26 @@ inline void draw_tile_rle16(const uint8_t *src, uint8_t *dst, int height, const 
             }
             else
             {
-                // do/while quirk of the original dec ecx / jnz (00401644): a
                 // zero length run still draws one pixel and then wraps the 32
                 // bit counter.
                 size_t remaining = length;
-                do
+                // Process 4 pixels per iteration
+                while (remaining >= 4)
+                {
+                    dst[0] = palette[src[0]];
+                    dst[1] = palette[src[1]];
+                    dst[2] = palette[src[2]];
+                    dst[3] = palette[src[3]];
+                    src += 4;
+                    dst += 4;
+                    remaining -= 4;
+                }
+
+                // Handle leftover 0–3 pixels
+                while (remaining--)
                 {
                     *dst++ = palette[*src++];
-                } while (--remaining != 0);
+                }
             }
             if (command & RLE16_END_OF_ROW)
                 break;
