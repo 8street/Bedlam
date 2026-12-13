@@ -1499,291 +1499,44 @@ retn                                    ; Return Near from Procedure
 ; =============== S U B R O U T I N E =======================================
 
 
-; char __usercall draw_tile@<al>(unsigned __int16 img_num@<ax>, _BYTE *palette@<ebx>, _BYTE *screen_pos@<edi>, _BYTE *bin_ptr@<esi>)
-draw_tile proc near                     ; CODE XREF: draw_all+3004\u2193p draw_all+311C\u2193p ...
-mov     ds:palette_ptr1, ebx
-and     eax, 0FFFFh                     ; Logical AND
-add     eax, eax                        ; Add
-inc     eax                             ; Increment by 1
-add     eax, eax                        ; Add
-add     esi, eax                        ; Add
-mov     eax, [esi]
-add     esi, eax                        ; Add
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-cmp     eax, 4                          ; Compare Two Operands
-jge     loc_40152E                      ; Jump if Greater or Equal (SF=OF)
-and     eax, eax                        ; Logical AND
-jz      loc_401604                      ; Jump if Zero (ZF=1)
-add     esi, 2                          ; Add
-movzx   edx, word ptr [esi]             ; Move with Zero-Extend
-lea     edx, [edx+edx*4]                ; Load Effective Address
-shl     edx, 7                          ; Shift Logical Left
-add     esi, 2                          ; Add
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-add     edx, eax                        ; Add
-add     esi, 2                          ; Add
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-add     esi, 2                          ; Add
-and     eax, eax                        ; Logical AND
-jz      short locret_40152D             ; Jump if Zero (ZF=1)
-add     edi, edx                        ; Add
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-add     esi, 2                          ; Add
-mov     ebx, eax
-and     ebx, ebx                        ; Logical AND
-jz      short locret_40152D             ; Jump if Zero (ZF=1)
-mov     eax, ds:palette_ptr1
-and     eax, eax                        ; Logical AND
-jz      short loc_4014E0                ; Jump if Zero (ZF=1)
-mov     eax, ds:const1_1
-and     eax, eax                        ; Logical AND
-jnz     loc_401628                      ; Jump if Not Zero (ZF=0)
+; void __usercall draw_tile_(unsigned __int16 img_num@<ax>, _BYTE *palette@<ebx>, _BYTE *screen_pos@<edi>, _BYTE *bin_ptr@<esi>)
+; 00401471: the routine was ported to CPP_sources/bedlam_draw.cpp, this proc
+; only converts the original Watcom register arguments to the cdecl stack of
+; the C++ extern "C" draw_tile (declared in bedlam.inc). The incoming EDX is
+; the tile fire/animation flag, never read by the routine, passed through as
+; the unused ofst parameter; EAX carries img_num zero-extended from AX as the
+; original and eax, 0FFFFh did. The original left EAX undefined (the IDA char
+; @<al> annotation is movsb / xlat residue); this wrapper preserves every
+; register for its ASM callers. The original took the palette translation
+; paths only while the global const1_1 was non zero; every live caller that
+; passes a palette (draw_all on a game level) runs with const1_1 set and the
+; briefing caller always passes a null palette, so the port keys on the
+; palette pointer alone.
+draw_tile_ proc near                    ; CODE XREF: draw_all+3004\u2193p draw_all+311C\u2193p ...
+                push    eax
+                push    ebx
+                push    ecx
+                push    edx
+                push    esi
+                push    edi
 
-loc_4014E0:                             ; CODE XREF: draw_tile+60\u2191j draw_tile+A0\u2193j ...
-mov     edx, 280h
+                movzx   eax, ax
+                push    esi                 ; bin_ptr
+                push    edi                 ; screen_pos
+                push    ebx                 ; palette
+                push    edx                 ; ofst (fire flag, unused)
+                push    eax                 ; img_num
+                call    draw_tile           ; CPP_sources/bedlam_draw.cpp
+                add     esp, 20
 
-loc_4014E5:                             ; CODE XREF: draw_tile+9B\u2193j draw_tile+B2\u2193j
-movzx   ecx, word ptr [esi]             ; Move with Zero-Extend
-add     esi, 2                          ; Add
-mov     eax, ecx
-bt      eax, 0Fh                        ; Bit Test
-jb      short loc_401514                ; Jump if Below (CF=1)
-and     ecx, 0FFFh                      ; Logical AND
-sub     edx, ecx                        ; Integer Subtraction
-shr     ecx, 1                          ; Shift Logical Right
-jnb     short loc_401500                ; Jump if Not Below (CF=0)
-movsb                                   ; Move Byte(s) from String to String
-
-loc_401500:                             ; CODE XREF: draw_tile+8C\u2191j
-shr     ecx, 1                          ; Shift Logical Right
-jnb     short loc_401506                ; Jump if Not Below (CF=0)
-movsw                                   ; Move Byte(s) from String to String
-
-loc_401506:                             ; CODE XREF: draw_tile+91\u2191j
-rep movsd                               ; Move Byte(s) from String to String
-bt      eax, 0Eh                        ; Bit Test
-jnb     short loc_4014E5                ; Jump if Not Below (CF=0)
-add     edi, edx                        ; Add
-dec     ebx                             ; Decrement by 1
-jnz     short loc_4014E0                ; Jump if Not Zero (ZF=0)
-retn                                    ; Return Near from Procedure
-; ---------------------------------------------------------------------------
-
-loc_401514:                             ; CODE XREF: draw_tile+80\u2191j
-bt      ecx, 0Eh                        ; Bit Test
-jb      short loc_401528                ; Jump if Below (CF=1)
-and     eax, 0FFFh                      ; Logical AND
-add     edi, eax                        ; Add
-sub     edx, eax                        ; Integer Subtraction
-jmp     short loc_4014E5                ; Jump
-; ---------------------------------------------------------------------------
-align 4
-
-loc_401528:                             ; CODE XREF: draw_tile+A7\u2191j
-add     edi, edx                        ; Add
-dec     ebx                             ; Decrement by 1
-jnz     short loc_4014E0                ; Jump if Not Zero (ZF=0)
-
-locret_40152D:                          ; CODE XREF: draw_tile+49\u2191j draw_tile+57\u2191j ...
-retn                                    ; Return Near from Procedure
-; ---------------------------------------------------------------------------
-
-loc_40152E:                             ; CODE XREF: draw_tile+1C\u2191j
-add     esi, 2                          ; Add
-movzx   edx, word ptr [esi]             ; Move with Zero-Extend
-lea     edx, [edx+edx*4]                ; Load Effective Address
-shl     edx, 7                          ; Shift Logical Left
-add     esi, 2                          ; Add
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-add     edx, eax                        ; Add
-add     esi, 2                          ; Add
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-add     esi, 2                          ; Add
-and     eax, eax                        ; Logical AND
-jz      short locret_40152D             ; Jump if Zero (ZF=1)
-add     edi, edx                        ; Add
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-add     esi, 2                          ; Add
-mov     ebx, eax
-and     ebx, ebx                        ; Logical AND
-jz      short locret_40152D             ; Jump if Zero (ZF=1)
-mov     eax, ds:palette_ptr1
-and     eax, eax                        ; Logical AND
-jz      short loc_40156F                ; Jump if Zero (ZF=1)
-mov     eax, ds:const1_1
-and     eax, eax                        ; Logical AND
-jnz     short loc_4015B6                ; Jump if Not Zero (ZF=0)
-
-loc_40156F:                             ; CODE XREF: draw_tile+F3\u2191j draw_tile+12A\u2193j ...
-mov     edx, 280h
-
-loc_401574:                             ; CODE XREF: draw_tile+125\u2193j draw_tile+13D\u2193j
-mov     cl, [esi]
-inc     esi                             ; Increment by 1
-mov     eax, ecx
-bt      eax, 7                          ; Bit Test
-jb      short loc_4015A0                ; Jump if Below (CF=1)
-and     ecx, 3Fh                        ; Logical AND
-inc     ecx                             ; Increment by 1
-sub     edx, ecx                        ; Integer Subtraction
-shr     ecx, 1                          ; Shift Logical Right
-jnb     short loc_40158A                ; Jump if Not Below (CF=0)
-movsb                                   ; Move Byte(s) from String to String
-
-loc_40158A:                             ; CODE XREF: draw_tile+116\u2191j
-shr     ecx, 1                          ; Shift Logical Right
-jnb     short loc_401590                ; Jump if Not Below (CF=0)
-movsw                                   ; Move Byte(s) from String to String
-
-loc_401590:                             ; CODE XREF: draw_tile+11B\u2191j
-rep movsd                               ; Move Byte(s) from String to String
-bt      eax, 6                          ; Bit Test
-jnb     short loc_401574                ; Jump if Not Below (CF=0)
-add     edi, edx                        ; Add
-dec     ebx                             ; Decrement by 1
-jnz     short loc_40156F                ; Jump if Not Zero (ZF=0)
-retn                                    ; Return Near from Procedure
-; ---------------------------------------------------------------------------
-align 10h
-
-loc_4015A0:                             ; CODE XREF: draw_tile+10C\u2191j
-bt      ecx, 6                          ; Bit Test
-jb      short loc_4015B0                ; Jump if Below (CF=1)
-and     eax, 3Fh                        ; Logical AND
-inc     eax                             ; Increment by 1
-add     edi, eax                        ; Add
-sub     edx, eax                        ; Integer Subtraction
-jmp     short loc_401574                ; Jump
-; ---------------------------------------------------------------------------
-
-loc_4015B0:                             ; CODE XREF: draw_tile+133\u2191j
-add     edi, edx                        ; Add
-dec     ebx                             ; Decrement by 1
-jnz     short loc_40156F                ; Jump if Not Zero (ZF=0)
-retn                                    ; Return Near from Procedure
-; ---------------------------------------------------------------------------
-
-loc_4015B6:                             ; CODE XREF: draw_tile+FC\u2191j draw_tile+177\u2193j ...
-push    edi
-
-loc_4015B7:                             ; CODE XREF: draw_tile+16D\u2193j draw_tile+186\u2193j
-mov     cl, [esi]
-inc     esi                             ; Increment by 1
-mov     eax, ecx
-bt      eax, 7                          ; Bit Test
-jb      short loc_4015EB                ; Jump if Below (CF=1)
-and     ecx, 3Fh                        ; Logical AND
-inc     ecx                             ; Increment by 1
-push    ebx
-mov     ebx, ds:palette_ptr1
-push    eax
-
-loc_4015CE:                             ; CODE XREF: draw_tile+165\u2193j
-mov     al, [esi]
-xlat                                    ; Table Lookup Translation
-mov     [edi], al
-inc     esi                             ; Increment by 1
-inc     edi                             ; Increment by 1
-dec     ecx                             ; Decrement by 1
-jnz     short loc_4015CE                ; Jump if Not Zero (ZF=0)
-pop     eax
-pop     ebx
-bt      eax, 6                          ; Bit Test
-jnb     short loc_4015B7                ; Jump if Not Below (CF=0)
-pop     edi
-add     edi, 280h                       ; Add
-dec     ebx                             ; Decrement by 1
-jnz     short loc_4015B6                ; Jump if Not Zero (ZF=0)
-retn                                    ; Return Near from Procedure
-; ---------------------------------------------------------------------------
-
-loc_4015EB:                             ; CODE XREF: draw_tile+14F\u2191j
-bt      ecx, 6                          ; Bit Test
-jb      short loc_4015F9                ; Jump if Below (CF=1)
-and     eax, 3Fh                        ; Logical AND
-inc     eax                             ; Increment by 1
-add     edi, eax                        ; Add
-jmp     short loc_4015B7                ; Jump
-; ---------------------------------------------------------------------------
-
-loc_4015F9:                             ; CODE XREF: draw_tile+17E\u2191j
-pop     edi
-add     edi, 280h                       ; Add
-dec     ebx                             ; Decrement by 1
-jnz     short loc_4015B6                ; Jump if Not Zero (ZF=0)
-retn                                    ; Return Near from Procedure
-; ---------------------------------------------------------------------------
-
-loc_401604:                             ; CODE XREF: draw_tile+24\u2191j
-add     esi, 6                          ; Add
-mov     ecx, 40h ; '@'
-
-loc_40160C:                             ; CODE XREF: draw_tile+1B4\u2193j
-mov     edx, 40h ; '@'
-
-loc_401611:                             ; CODE XREF: draw_tile+1AB\u2193j
-mov     al, [esi]
-and     al, al                          ; Logical AND
-jz      short loc_401619                ; Jump if Zero (ZF=1)
-mov     [edi], al
-
-loc_401619:                             ; CODE XREF: draw_tile+1A4\u2191j
-inc     esi                             ; Increment by 1
-inc     edi                             ; Increment by 1
-dec     edx                             ; Decrement by 1
-jnz     short loc_401611                ; Jump if Not Zero (ZF=0)
-add     edi, 240h                       ; Add
-dec     ecx                             ; Decrement by 1
-jnz     short loc_40160C                ; Jump if Not Zero (ZF=0)
-retn                                    ; Return Near from Procedure
-; ---------------------------------------------------------------------------
-
-loc_401628:                             ; CODE XREF: draw_tile+69\u2191j draw_tile+1EC\u2193j ...
-push    edi
-
-loc_401629:                             ; CODE XREF: draw_tile+1E2\u2193j draw_tile+1FC\u2193j
-movzx   ecx, word ptr [esi]             ; Move with Zero-Extend
-add     esi, 2                          ; Add
-mov     eax, ecx
-bt      eax, 0Fh                        ; Bit Test
-jb      short loc_401660                ; Jump if Below (CF=1)
-and     ecx, 0FFFh                      ; Logical AND
-push    ebx
-mov     ebx, ds:palette_ptr1
-
-loc_401644:                             ; CODE XREF: draw_tile+1DB\u2193j
-mov     al, [esi]
-xlat                                    ; Table Lookup Translation
-mov     [edi], al
-inc     esi                             ; Increment by 1
-inc     edi                             ; Increment by 1
-dec     ecx                             ; Decrement by 1
-jnz     short loc_401644                ; Jump if Not Zero (ZF=0)
-pop     ebx
-bt      eax, 0Eh                        ; Bit Test
-jnb     short loc_401629                ; Jump if Not Below (CF=0)
-pop     edi
-add     edi, 280h                       ; Add
-dec     ebx                             ; Decrement by 1
-jnz     short loc_401628                ; Jump if Not Zero (ZF=0)
-retn                                    ; Return Near from Procedure
-; ---------------------------------------------------------------------------
-
-loc_401660:                             ; CODE XREF: draw_tile+1C4\u2191j
-bt      ecx, 0Eh                        ; Bit Test
-jb      short loc_40166F                ; Jump if Below (CF=1)
-and     eax, 0FFFh                      ; Logical AND
-add     edi, eax                        ; Add
-jmp     short loc_401629                ; Jump
-; ---------------------------------------------------------------------------
-
-loc_40166F:                             ; CODE XREF: draw_tile+1F3\u2191j
-pop     edi
-add     edi, 280h                       ; Add
-dec     ebx                             ; Decrement by 1
-jnz     short loc_401628                ; Jump if Not Zero (ZF=0)
-retn                                    ; Return Near from Procedure
-draw_tile endp
+                pop     edi
+                pop     esi
+                pop     edx
+                pop     ecx
+                pop     ebx
+                pop     eax
+                retn
+draw_tile_ endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -2767,171 +2520,39 @@ draw_IMG_on_screen endp
 ; =============== S U B R O U T I N E =======================================
 
 
-; char __usercall draw_IMG_in_buffer@<al>(int image_number@<eax>, __int16 transparent@<dx>, int x_pos@<ecx>, int y_pos@<ebx>, _BYTE *buffer@<edi>, _BYTE *bin_ptr@<esi>)
-draw_IMG_in_buffer proc near            ; CODE XREF: draw_all+341E\u2193p draw_all+35B6\u2193p ...
-mov     ds:transparent1, dx
-add     eax, eax                        ; Add
-inc     eax                             ; Increment by 1
-add     eax, eax                        ; Add
-add     esi, eax                        ; Add
-mov     edx, [esi]
-add     esi, edx                        ; Add
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-add     esi, 2                          ; Add
-mov     ds:img_header, ax
-bt      eax, 1                          ; Bit Test
-jnb     short loc_401E6D                ; Jump if Not Below (CF=0)
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-add     esi, 2                          ; Add
-add     ecx, eax                        ; Add
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-add     ebx, eax                        ; Add
-add     esi, 2                          ; Add
+; void __usercall draw_IMG_in_buffer_(int image_number@<eax>, __int16 transparent@<dx>, int y_pos@<ecx>, int x_pos@<ebx>, _BYTE *buffer@<edi>, _BYTE *bin_ptr@<esi>)
+; 00401E39: the routine was ported to CPP_sources/bedlam_draw.cpp, this proc
+; only converts the original Watcom register arguments to the cdecl stack of
+; the C++ extern "C" draw_IMG_in_buffer (declared in bedlam.inc). IDA names
+; ecx / ebx x_pos / y_pos, but the ported code multiplies ecx by the 0x280
+; row stride: ecx is the row. The original left EAX undefined (the IDA char
+; @<al> annotation is lodsb / movsb residue); this wrapper preserves every
+; register for its ASM callers.
+draw_IMG_in_buffer_ proc near           ; CODE XREF: draw_all+341E\u2193p draw_all+35B6\u2193p ...
+                push    eax
+                push    ebx
+                push    ecx
+                push    edx
+                push    esi
+                push    edi
 
-loc_401E6D:                             ; CODE XREF: draw_IMG_in_buffer+22\u2191j
-mov     ds:img_y_pos, ecx
-mov     ds:img_x_pos, ebx
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-and     eax, eax                        ; Logical AND
-jz      locret_401EE6                   ; Jump if Zero (ZF=1)
-mov     ds:img_x_size, eax
-add     esi, 2                          ; Add
-movzx   eax, word ptr [esi]             ; Move with Zero-Extend
-and     eax, eax                        ; Logical AND
-jz      short locret_401EE6             ; Jump if Zero (ZF=1)
-add     esi, 2                          ; Add
-mov     ds:img_height, eax
-mov     ecx, ds:img_y_pos
-lea     ecx, [ecx+ecx*4]                ; Load Effective Address
-shl     ecx, 7                          ; Shift Logical Left
-add     ecx, ds:img_x_pos               ; Add
-add     edi, ecx                        ; Add
-mov     ecx, ds:img_x_size
-mov     ebx, ds:img_height
-movzx   eax, ds:img_header              ; Move with Zero-Extend
-bt      eax, 0                          ; Bit Test
-jb      short loc_401EF9                ; Jump if Below (CF=1)
-cmp     ds:transparent1, 0              ; Compare Two Operands
-jz      short loc_401EE7                ; Jump if Zero (ZF=1)
+                push    esi                 ; bin_ptr
+                push    edi                 ; buffer
+                push    ebx                 ; x_pos
+                push    ecx                 ; y_pos
+                push    edx                 ; transparent
+                push    eax                 ; image_number
+                call    draw_IMG_in_buffer  ; CPP_sources/bedlam_draw.cpp
+                add     esp, 24
 
-loc_401ECE:                             ; CODE XREF: draw_IMG_in_buffer+AB\u2193j
-push    ecx
-push    edi
-
-loc_401ED0:                             ; CODE XREF: draw_IMG_in_buffer+A0\u2193j
-lodsb                                   ; Load String
-and     al, al                          ; Logical AND
-jz      short loc_401ED7                ; Jump if Zero (ZF=1)
-mov     [edi], al
-
-loc_401ED7:                             ; CODE XREF: draw_IMG_in_buffer+9A\u2191j
-inc     edi                             ; Increment by 1
-dec     ecx                             ; Decrement by 1
-jnz     short loc_401ED0                ; Jump if Not Zero (ZF=0)
-pop     edi
-add     edi, 280h                       ; Add
-pop     ecx
-dec     ebx                             ; Decrement by 1
-jnz     short loc_401ECE                ; Jump if Not Zero (ZF=0)
-
-locret_401EE6:                          ; CODE XREF: draw_IMG_in_buffer+45\u2191j draw_IMG_in_buffer+54\u2191j
-retn                                    ; Return Near from Procedure
-; ---------------------------------------------------------------------------
-
-loc_401EE7:                             ; CODE XREF: draw_IMG_in_buffer+93\u2191j draw_IMG_in_buffer+BD\u2193j
-push    ecx
-push    edi
-
-loc_401EE9:                             ; CODE XREF: draw_IMG_in_buffer+B2\u2193j
-rep movsb                               ; Move Byte(s) from String to String
-jnz     short loc_401EE9                ; Jump if Not Zero (ZF=0)
-pop     edi
-add     edi, 280h                       ; Add
-pop     ecx
-dec     ebx                             ; Decrement by 1
-jnz     short loc_401EE7                ; Jump if Not Zero (ZF=0)
-retn                                    ; Return Near from Procedure
-; ---------------------------------------------------------------------------
-
-loc_401EF9:                             ; CODE XREF: draw_IMG_in_buffer+89\u2191j
-cmp     ds:transparent1, 0              ; Compare Two Operands
-jz      short loc_401F47                ; Jump if Zero (ZF=1)
-
-loc_401F03:                             ; CODE XREF: draw_IMG_in_buffer+10B\u2193j
-push    edi
-
-loc_401F04:                             ; CODE XREF: draw_IMG_in_buffer+F0\u2193j draw_IMG_in_buffer+101\u2193j
-movzx   ecx, word ptr [esi]             ; Move with Zero-Extend
-add     esi, 2                          ; Add
-bt      ecx, 0Fh                        ; Bit Test
-jb      short loc_401F2D                ; Jump if Below (CF=1)
-mov     eax, ecx
-and     ecx, 0FFFh                      ; Logical AND
-push    ecx
-shr     ecx, 1                          ; Shift Logical Right
-rep movsw                               ; Move Byte(s) from String to String
-pop     ecx
-and     ecx, 1                          ; Logical AND
-jz      short loc_401F25                ; Jump if Zero (ZF=1)
-movsb                                   ; Move Byte(s) from String to String
-
-loc_401F25:                             ; CODE XREF: draw_IMG_in_buffer+E9\u2191j
-bt      eax, 0Eh                        ; Bit Test
-jnb     short loc_401F04                ; Jump if Not Below (CF=0)
-jmp     short loc_401F3C                ; Jump
-; ---------------------------------------------------------------------------
-
-loc_401F2D:                             ; CODE XREF: draw_IMG_in_buffer+D5\u2191j
-mov     eax, ecx
-and     eax, 0FFFh                      ; Logical AND
-add     edi, eax                        ; Add
-bt      ecx, 0Eh                        ; Bit Test
-jnb     short loc_401F04                ; Jump if Not Below (CF=0)
-
-loc_401F3C:                             ; CODE XREF: draw_IMG_in_buffer+F2\u2191j
-pop     edi
-add     edi, 280h                       ; Add
-dec     ebx                             ; Decrement by 1
-jnz     short loc_401F03                ; Jump if Not Zero (ZF=0)
-retn                                    ; Return Near from Procedure
-; ---------------------------------------------------------------------------
-
-loc_401F47:                             ; CODE XREF: draw_IMG_in_buffer+C8\u2191j draw_IMG_in_buffer+149\u2193j
-push    edi
-
-loc_401F48:                             ; CODE XREF: draw_IMG_in_buffer+129\u2193j draw_IMG_in_buffer+13F\u2193j
-movzx   ecx, word ptr [esi]             ; Move with Zero-Extend
-add     esi, 2                          ; Add
-bt      ecx, 0Fh                        ; Bit Test
-jb      short loc_401F66                ; Jump if Below (CF=1)
-mov     eax, ecx
-and     ecx, 0FFFh                      ; Logical AND
-rep movsb                               ; Move Byte(s) from String to String
-bt      eax, 0Eh                        ; Bit Test
-jnb     short loc_401F48                ; Jump if Not Below (CF=0)
-jmp     short loc_401F7A                ; Jump
-; ---------------------------------------------------------------------------
-
-loc_401F66:                             ; CODE XREF: draw_IMG_in_buffer+119\u2191j
-push    ecx
-and     ecx, 0FFFh                      ; Logical AND
-sub     eax, eax                        ; Integer Subtraction
-
-loc_401F6F:                             ; CODE XREF: draw_IMG_in_buffer+138\u2193j
-stosb                                   ; Store String
-dec     ecx                             ; Decrement by 1
-jnz     short loc_401F6F                ; Jump if Not Zero (ZF=0)
-pop     ecx
-bt      ecx, 0Eh                        ; Bit Test
-jnb     short loc_401F48                ; Jump if Not Below (CF=0)
-
-loc_401F7A:                             ; CODE XREF: draw_IMG_in_buffer+12B\u2191j
-pop     edi
-add     edi, 280h                       ; Add
-dec     ebx                             ; Decrement by 1
-jnz     short loc_401F47                ; Jump if Not Zero (ZF=0)
-retn                                    ; Return Near from Procedure
-draw_IMG_in_buffer endp
+                pop     edi
+                pop     esi
+                pop     edx
+                pop     ecx
+                pop     ebx
+                pop     eax
+                retn
+draw_IMG_in_buffer_ endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -9494,7 +9115,7 @@ loc_40692E:                             ; CODE XREF: draw_all+2FE9\u2191j
 mov     esi, ds:mission_bin_ptr         ; bin_ptr
 cwde                                    ; img_num
 mov     ebx, ds:paltran_trn_ptr[edx*4]  ; palette
-call    draw_tile                       ; Call Procedure
+call    draw_tile_                       ; Call Procedure
 
 loc_406941:                             ; CODE XREF: draw_all+2F61\u2191j draw_all+2F77\u2191j ...
 mov     esi, [esp+1C8h+sub_z]
@@ -9573,7 +9194,7 @@ mov     eax, ds:paltran_trn_ptr[eax*4]
 movsx   edx, bx                         ; Move with Sign-Extend
 mov     ebx, eax                        ; palette
 mov     eax, edx                        ; img_num
-call    draw_tile                       ; Call Procedure
+call    draw_tile_                       ; Call Procedure
 
 loc_406A59:                             ; CODE XREF: draw_all+306C\u2191j draw_all+3078\u2191j ...
 mov     ebx, [esp+1C8h+var_118]
@@ -9633,7 +9254,7 @@ mov     edi, [esp+1C8h+pos]             ; screen_pos
 mov     esi, ds:mission_bin_ptr         ; bin_ptr
 mov     eax, edx                        ; img_num
 xor     ebx, ebx                        ; palette
-call    draw_tile                       ; Call Procedure
+call    draw_tile_                       ; Call Procedure
 
 loc_406B24:                             ; CODE XREF: draw_all+2F2E\u2191j draw_all+31CF\u2191j ...
 inc     [esp+1C8h+tile]                 ; Increment by 1
@@ -9785,7 +9406,7 @@ jge     loc_406C77                      ; Jump if Greater or Equal (SF=OF)
 mov     edx, 1                          ; transparent
 mov     edi, ds:game_screen_ptr         ; buffer
 mov     esi, ds:debris_bin_ptr          ; bin_ptr
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 jmp     loc_406C77                      ; Jump
 ; ---------------------------------------------------------------------------
 
@@ -9895,7 +9516,7 @@ add     eax, ecx                        ; Add
 mov     ecx, [esp+1C8h+var_140]         ; x_pos
 add     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 jmp     short loc_406E7C                ; Jump
 ; ---------------------------------------------------------------------------
 
@@ -10003,7 +9624,7 @@ add     eax, ebx                        ; Add
 mov     ebx, ebp                        ; y_pos
 add     eax, ecx                        ; image_number
 mov     ecx, [esp+1C8h+dropship_y4]     ; x_pos
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 jmp     short loc_40700A                ; Jump
 ; ---------------------------------------------------------------------------
 
@@ -10092,7 +9713,7 @@ add     eax, ecx                        ; Add
 mov     ecx, [esp+1C8h+dropship_y2]     ; x_pos
 add     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 jmp     short loc_407166                ; Jump
 ; ---------------------------------------------------------------------------
 
@@ -10131,7 +9752,7 @@ mov     ebx, 1EEh                       ; x_pos
 mov     ds:scanner_update_timer, ecx
 mov     ecx, 0C3h ; '?'                 ; y_pos
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 
 loc_40724E:                             ; CODE XREF: draw_all+38EC\u2191j
 mov     esi, ds:zone
@@ -10167,7 +9788,7 @@ mov     eax, 94                         ; image_number
 loc_4072A7:                             ; CODE XREF: draw_all+393A\u2191j draw_all+3959\u2191j
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 add     esp, 1B0h                       ; Add
 
 loc_4072B8:                             ; CODE XREF: draw_robot_sidebar_icons+18A\u2193j
@@ -10253,7 +9874,7 @@ mov     eax, 15h                        ; image_number
 loc_40734D:                             ; CODE XREF: draw_robot_sidebar_icons+78\u2191j
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, ds:robot_offset
 mov     eax, edx
 shl     eax, 2                          ; Shift Logical Left
@@ -10377,7 +9998,7 @@ mov     eax, 15h                        ; image_number
 loc_4074BB:                             ; CODE XREF: draw_robot_sidebar_icons+1E6\u2191j
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, ds:robot_offset
 mov     eax, edx
 shl     eax, 2                          ; Shift Logical Left
@@ -10461,7 +10082,7 @@ mov     esi, ds:general_bin_ptr         ; bin_ptr
 
 loc_4075CC:                             ; CODE XREF: draw_robot_sidebar_icons+2F1\u2191j
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, ds:robot_offset
 inc     edx                             ; Increment by 1
 mov     eax, edx
@@ -10537,7 +10158,7 @@ mov     eax, 15h                        ; image_number
 loc_4076C0:                             ; CODE XREF: draw_robot_sidebar_icons+3EB\u2191j
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, ds:robot_offset
 mov     eax, edx
 shl     eax, 2                          ; Shift Logical Left
@@ -10619,7 +10240,7 @@ mov     esi, ds:general_bin_ptr         ; bin_ptr
 
 loc_4077CC:                             ; CODE XREF: draw_robot_sidebar_icons+4F1\u2191j
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, ds:robot_offset
 inc     edx                             ; Increment by 1
 mov     eax, edx
@@ -10690,7 +10311,7 @@ mov     eax, 17h                        ; image_number
 loc_4078B9:                             ; CODE XREF: draw_robot_sidebar_icons+5E4\u2191j
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, ds:robot_offset
 add     edx, 2                          ; Add
 mov     eax, edx
@@ -10736,7 +10357,7 @@ loc_407952:                             ; CODE XREF: draw_robot_sidebar_icons+6B
                                         ; draw_robot_sidebar_icons+6C3\u2193j
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 pop     ebp
 pop     edi
 pop     esi
@@ -11461,7 +11082,7 @@ mov     edx, 1                          ; transparent
 
 loc_40810F:                             ; CODE XREF: draw_robots_healt_temperature+55\u2191j
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, ds:robot_offset
 mov     eax, edx
 shl     eax, 2                          ; Shift Logical Left
@@ -11511,7 +11132,7 @@ mov     ebx, 1E8h                       ; x_pos
 loc_40819F:                             ; CODE XREF: draw_robots_healt_temperature+C8\u2191j
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 
 loc_4081AA:                             ; CODE XREF: draw_robots_healt_temperature+C\u2191j
 cmp     ds:robots_available, 2          ; Compare Two Operands
@@ -11560,7 +11181,7 @@ mov     edx, 1                          ; transparent
 
 loc_408237:                             ; CODE XREF: draw_robots_healt_temperature+17D\u2191j
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, ds:robot_offset
 inc     edx                             ; Increment by 1
 mov     eax, edx
@@ -11611,7 +11232,7 @@ mov     ebx, 21Ah                       ; x_pos
 loc_4082C8:                             ; CODE XREF: draw_robots_healt_temperature+1F1\u2191j
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 
 loc_4082D3:                             ; CODE XREF: draw_robots_healt_temperature+132\u2191j
 cmp     ds:robots_available, 3          ; Compare Two Operands
@@ -11660,7 +11281,7 @@ mov     edx, 1                          ; transparent
 
 loc_408360:                             ; CODE XREF: draw_robots_healt_temperature+2A6\u2191j
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, ds:robot_offset
 add     edx, 2                          ; Add
 mov     eax, edx
@@ -11713,7 +11334,7 @@ mov     esi, ds:general_bin_ptr         ; bin_ptr
 
 loc_4083F9::                             ; CODE XREF: draw_sidebar_hiscores_moneys+340\u2193j
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 jmp     loc_4072B9                      ; Jump
 draw_robots_healt_temperature endp
 
@@ -11794,14 +11415,14 @@ mov     eax, 47h ; 'G'                  ; image_number
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     ecx, ebp                        ; y_pos
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, 1                          ; transparent
 mov     ebx, 25Ah                       ; x_pos
 mov     eax, 4Ah ; 'J'                  ; image_number
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     ecx, ebp                        ; y_pos
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     eax, [esp+38h+var_1C]
 push    24h ; '$'                       ; a5
 mov     eax, ds:weapon_ammo_pl2[eax]
@@ -11838,14 +11459,14 @@ mov     eax, 49h ; 'I'                  ; image_number
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     ecx, ebp                        ; y_pos
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, 1                          ; transparent
 mov     ebx, 25Ah                       ; x_pos
 mov     eax, 4Ch ; 'L'                  ; image_number
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     ecx, ebp                        ; y_pos
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     eax, [esp+38h+var_1C]
 push    24h ; '$'                       ; a5
 mov     eax, ds:weapon_ammo_pl2[eax]
@@ -11890,7 +11511,7 @@ mov     ebx, 1FEh                       ; x_pos
 mov     eax, 0Ah                        ; image_number
 mov     esi, ds:numbers_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     ebx, 5F5E100h
 mov     eax, ds:current_hiscores
 xor     edx, edx                        ; Logical Exclusive OR
@@ -11904,7 +11525,7 @@ mov     ebx, 202h                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     ebx, 989680h
 mov     eax, ds:current_hiscores
 xor     edx, edx                        ; Logical Exclusive OR
@@ -11918,7 +11539,7 @@ mov     ebx, 20Ch                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     ebx, 0F4240h
 mov     eax, ds:current_hiscores
 xor     edx, edx                        ; Logical Exclusive OR
@@ -11932,7 +11553,7 @@ mov     ebx, 216h                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     ebx, 186A0h
 mov     eax, ds:current_hiscores
 xor     edx, edx                        ; Logical Exclusive OR
@@ -11946,7 +11567,7 @@ mov     ebx, 222h                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     ebx, 2710h
 mov     eax, ds:current_hiscores
 xor     edx, edx                        ; Logical Exclusive OR
@@ -11960,7 +11581,7 @@ mov     ebx, 22Ch                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     ebx, 3E8h
 mov     eax, ds:current_hiscores
 xor     edx, edx                        ; Logical Exclusive OR
@@ -11974,7 +11595,7 @@ mov     ebx, 236h                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     ebx, 64h ; 'd'
 mov     eax, ds:current_hiscores
 xor     edx, edx                        ; Logical Exclusive OR
@@ -11988,7 +11609,7 @@ mov     ebx, 242h                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     ebx, 0Ah
 mov     eax, ds:current_hiscores
 xor     edx, edx                        ; Logical Exclusive OR
@@ -12001,7 +11622,7 @@ mov     ebx, 24Ch                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     ebx, 0Ah
 mov     eax, ds:current_hiscores
 xor     edx, edx                        ; Logical Exclusive OR
@@ -12012,14 +11633,14 @@ mov     ebx, 256h                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     edx, 1                          ; transparent
 mov     ecx, 1A4h                       ; y_pos
 mov     ebx, 20Bh                       ; x_pos
 mov     eax, 0Bh                        ; image_number
 mov     esi, ds:numbers_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     eax, ds:current_money
 mov     edx, eax
 mov     ebx, 186A0h
@@ -12035,7 +11656,7 @@ mov     ebx, 211h                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     eax, ds:current_money
 mov     edx, eax
 mov     ebx, 2710h
@@ -12051,7 +11672,7 @@ mov     ebx, 21Bh                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     eax, ds:current_money
 mov     edx, eax
 mov     ebx, 3E8h
@@ -12067,7 +11688,7 @@ mov     ebx, 225h                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     eax, ds:current_money
 mov     edx, eax
 mov     ebx, 64h ; 'd'
@@ -12083,7 +11704,7 @@ mov     ebx, 231h                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     eax, ds:current_money
 mov     edx, eax
 mov     ebx, 0Ah
@@ -12098,7 +11719,7 @@ mov     ebx, 23Bh                       ; x_pos
 mov     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     eax, ds:current_money
 mov     edx, eax
 mov     ebx, 0Ah
@@ -12323,7 +11944,7 @@ mov     esi, ds:table_bin_ptr           ; bin_ptr
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 xor     edx, edx                        ; Logical Exclusive OR
 mov     ecx, 80h ; '?'
 mov     [esp+50h+y], edx
@@ -12432,7 +12053,7 @@ mov     eax, 56h ; 'V'                  ; image_number
 loc_408B09:                             ; CODE XREF: draw_map+200\u2193j
 mov     edi, MAP_BUFFER_PTR             ; buffer
 mov     esi, ds:general_bin_ptr         ; bin_ptr
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 
 loc_408B1A:                             ; CODE XREF: draw_map+18F\u2193j
 mov     eax, [esp+50h+var_44]
@@ -12536,7 +12157,7 @@ mov     eax, 57h ; 'W'                  ; image_number
 loc_408C72:                             ; CODE XREF: draw_map+2E1\u2193j
 mov     edi, MAP_BUFFER_PTR             ; buffer
 mov     esi, ds:general_bin_ptr         ; bin_ptr
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 jmp     loc_408BCF                      ; Jump
 ; ---------------------------------------------------------------------------
 
@@ -12615,7 +12236,7 @@ mov     eax, 57h ; 'W'                  ; image_number
 loc_408D55:                             ; CODE XREF: draw_map+3C4\u2193j
 mov     edi, MAP_BUFFER_PTR             ; buffer
 mov     esi, ds:general_bin_ptr         ; bin_ptr
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 jmp     loc_408CA6                      ; Jump
 ; ---------------------------------------------------------------------------
 
@@ -12644,7 +12265,7 @@ sub     edx, ecx                        ; Integer Subtraction
 mov     eax, 59h ; 'Y'                  ; image_number
 mov     ecx, edx                        ; x_pos
 mov     edx, 1                          ; transparent
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 
 loc_408DC4:                             ; CODE XREF: draw_map+20C\u2191j
 add     esp, 38h                        ; Add
@@ -39387,7 +39008,7 @@ mov     esi, [esp+334h+var_2C]          ; bin_ptr
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+334h+var_14]          ; buffer
 call    copy_buffer_to_screen_and_unlock_ ; Call Procedure
 call    redraw_                          ; Call Procedure
@@ -39437,7 +39058,7 @@ mov     esi, [esp+334h+var_20]          ; bin_ptr
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+334h+var_14]          ; buffer
 mov     ecx, 82h ; '?'                  ; a4
 mov     ebx, 96h ; '?'                  ; a3
@@ -42620,7 +42241,7 @@ mov     eax, 12h                        ; image_number
 mov     ds:scanner_is_pressed, esi
 mov     esi, ds:scanner_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 mov     ds:scanner_update_timer, 2
 jmp     loc_41D7F9                      ; Jump
 ; ---------------------------------------------------------------------------
@@ -42692,7 +42313,7 @@ xor     eax, eax                        ; image_number
 
 loc_41EE16:                             ; CODE XREF: draw_scanner+66\u2191j
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 jmp     loc_41D7F9                      ; Jump
 draw_scanner endp
 
@@ -50251,7 +49872,7 @@ mov     ebx, 1EEh                       ; x_pos
 mov     eax, 4Fh ; 'O'                  ; image_number
 mov     esi, ds:general_bin_ptr         ; bin_ptr
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 xor     esi, esi                        ; Logical Exclusive OR
 mov     [esp+40h+var_34], esi
 mov     [esp+40h+var_3C], esi
@@ -85701,7 +85322,7 @@ xor     ecx, ecx                        ; size
 call    load_file                       ; Call Procedure
 mov     edx, 1                          ; transparent
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, ds:var_palette_bin_ptr     ; pal
 call    set_palette_                     ; Call Procedure
 
@@ -87474,7 +87095,7 @@ mov     eax, ds:zone
 mov     edx, 1                          ; transparent
 mov     [esp+35Ch+old_zone_level], eax
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+35Ch+normal_bin_ptr]  ; bin_ptr
 mov     edx, ebp                        ; scren_buf
 call    draw_ended_missions             ; Call Procedure
@@ -87507,7 +87128,7 @@ mov     esi, [esp+35Ch+selector_bin_ptr] ; bin_ptr
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     edi, [esp+35Ch+buf]
 mov     edx, 77h ; 'w'                  ; y
 mov     ecx, 0CDh ; '?'                 ; x
@@ -87828,7 +87449,7 @@ mov     esi, [esp+368h+bin_ptr]         ; bin_ptr
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     edx, 77h ; 'w'                  ; y
 mov     ecx, 0CDh ; '?'                 ; x
 mov     edi, [esp+368h+palette_pal_ptr] ; pos
@@ -88054,7 +87675,7 @@ loc_43F265:                             ; CODE XREF: map_room+A80\u2191j
 mov     edi, ebp                        ; buffer
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     ebx, ds:blink_timer
 cmp     ebx, 11h                        ; Compare Two Operands
 jge     short loc_43F284                ; Jump if Greater or Equal (SF=OF)
@@ -88075,7 +87696,7 @@ mov     ebx, 242h                       ; y_pos
 and     eax, 3                          ; Logical AND
 mov     edi, ebp                        ; buffer
 inc     eax                             ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 
 loc_43F2BE:                             ; CODE XREF: map_room+AB7\u2191j map_room+AC0\u2191j
 mov     eax, ebp                        ; buffer
@@ -88333,7 +87954,7 @@ mov     ebx, 0DAh ; '?'                 ; y_pos
 add     eax, eax                        ; Add
 mov     esi, ebp                        ; bin_ptr
 add     eax, 5                          ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 cmp     ds:zone, 1                      ; Compare Two Operands
 jle     short loc_43F58B                ; Jump if Less or Equal (ZF=1 | SF!=OF)
 cmp     ds:game_mode, 2                 ; Compare Two Operands
@@ -88358,7 +87979,7 @@ mov     eax, 6                          ; image_number
 mov     esi, ebp                        ; bin_ptr
 
 loc_43F5A4:                             ; CODE XREF: draw_doors+9B\u2191j
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 add     esp, 4                          ; Add
 jmp     loc_43F49E                      ; Jump
 draw_doors endp
@@ -88419,7 +88040,7 @@ sub     ebx, 7                          ; y_pos
 add     eax, 20h ; ' '                  ; image_number
 
 loc_43F639:                             ; CODE XREF: update_objective_point_icon+D2\u2193j
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 jmp     loc_43F5BC                      ; Jump
 ; ---------------------------------------------------------------------------
 
@@ -89609,7 +89230,7 @@ dec     edx                             ; Decrement by 1
 sub     ebx, 1Dh                        ; y_pos
 add     eax, edx                        ; image_number
 mov     edx, 1                          ; transparent
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 imul    eax, ds:num_players_maybe, 62h  ; Signed Multiply
 add     eax, [esp+90h+var_38]           ; Add
 mov     edx, dword ptr ds:word_4DE66E[eax]
@@ -90634,7 +90255,7 @@ mov     esi, ds:mission_bin_ptr         ; bin_ptr
 mov     ax, ds:tot_buffer[eax]
 xor     ebx, ebx                        ; palette
 cwde                                    ; img_num
-call    draw_tile                       ; Call Procedure
+call    draw_tile_                       ; Call Procedure
 
 loc_440D31:                             ; CODE XREF: draw_tiles_in_briefing+BF\u2191j draw_tiles_in_briefing+DE\u2191j ...
 mov     ecx, [esp+40h+sub_z]
@@ -90668,7 +90289,7 @@ mov     esi, ds:mission_bin_ptr         ; bin_ptr
 movsx   eax, bx                         ; img_num
 mov     edi, edx                        ; screen_pos
 xor     ebx, ebx                        ; palette
-call    draw_tile                       ; Call Procedure
+call    draw_tile_                       ; Call Procedure
 
 loc_440DA5:                             ; CODE XREF: draw_tiles_in_briefing+159\u2191j draw_tiles_in_briefing+15D\u2191j
 mov     ecx, [esp+40h+var_40]
@@ -90934,7 +90555,7 @@ mov     esi, [esp+448h+shoplite_bin_ptr] ; bin_ptr
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+448h+buffer]          ; buffer
 call    copy_buffer_to_screen_and_unlock_ ; Call Procedure
 mov     eax, [esp+448h+buffer]          ; screen_buf
@@ -91086,7 +90707,7 @@ mov     esi, [esp+44Ch+buffer]          ; bin_ptr
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     edx, [esp+44Ch+shoplite_bin_ptr]
 mov     eax, [esp+44Ch+destination]
 mov     ebp, 0FFFFFFFFh
@@ -91597,7 +91218,7 @@ mov     esi, [esp+44Ch+buffer]          ; bin_ptr
 mov     eax, [esp+44Ch+selected_misc]   ; image_number
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+44Ch+source]
 imul    edx, ds:dword_4EA2A4[eax], 7    ; y
 imul    edi, ds:dword_4EA294[eax], 280h ; Signed Multiply
@@ -91780,7 +91401,7 @@ mov     esi, [esp+44Ch+buffer]          ; bin_ptr
 mov     eax, [esp+44Ch+selected_misc]   ; image_number
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+44Ch+weapon1]
 imul    edx, ds:dword_4EA2A4[eax], 7    ; y
 mov     esi, ds:dword_4EA294[eax]
@@ -91944,7 +91565,7 @@ mov     eax, [esp+44Ch+selected_misc]   ; image_number
 mov     [esp+44Ch+selected_item1], esi
 xor     ecx, ecx                        ; x_pos
 mov     esi, [esp+44Ch+buffer]          ; bin_ptr
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 imul    eax, ebp, 0A0h ; '?'            ; Signed Multiply
 imul    edx, ds:dword_4EA2A4[eax], 7    ; y
 imul    edi, ds:dword_4EA294[eax], 280h ; Signed Multiply
@@ -92062,7 +91683,7 @@ mov     [esp+44Ch+selected_item1], edi
 mov     edi, [esp+44Ch+destination]     ; buffer
 mov     [esp+44Ch+a1], eax
 mov     eax, [esp+44Ch+selected_misc]   ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 imul    eax, ebp, 0A0h ; '?'            ; Signed Multiply
 imul    edx, ds:dword_4EA2A4[eax], 7    ; y
 imul    ebx, ds:dword_4EA294[eax], 280h ; Signed Multiply
@@ -92187,7 +91808,7 @@ mov     edx, 1                          ; transparent
 mov     eax, [esp+44Ch+selected_misc]   ; image_number
 mov     ds:current_money, ecx
 xor     ecx, ecx                        ; x_pos
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+44Ch+shopfont_bin_ptr]
 imul    edx, ds:dword_4EA2A4[eax], 7    ; Signed Multiply
 mov     edi, ds:dword_4EA294[eax]
@@ -92246,7 +91867,7 @@ sub     edi, eax                        ; Integer Subtraction
 mov     eax, [esp+44Ch+selected_misc]   ; image_number
 mov     ds:current_money, edi
 mov     edi, [esp+44Ch+destination]     ; buffer
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+44Ch+shopfont_bin_ptr]
 imul    edx, ds:dword_4EA2A4[eax], 7    ; Signed Multiply
 mov     esi, ds:dword_4EA294[eax]
@@ -92282,7 +91903,7 @@ mov     eax, [esp+44Ch+selected_misc]   ; image_number
 xor     ecx, ecx                        ; x_pos
 mov     [esp+44Ch+selected], ebx
 xor     ebx, ebx                        ; y_pos
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 imul    eax, ebp, 0A0h ; '?'            ; Signed Multiply
 imul    edx, ds:dword_4EA2A4[eax], 7    ; y
 imul    ebx, ds:dword_4EA294[eax], 280h ; Signed Multiply
@@ -92487,7 +92108,7 @@ mov     eax, [esp+448h+icon_number]     ; image_number
 xor     ecx, ecx                        ; x_pos
 mov     [esp+448h+selected_item1], ebx
 xor     ebx, ebx                        ; y_pos
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+448h+var_68]
 imul    edx, ds:dword_4EA2A4[eax], 7    ; Signed Multiply
 mov     esi, ds:dword_4EA294[eax]
@@ -92541,7 +92162,7 @@ mov     eax, [esp+44Ch+weap_column]
 mov     edx, 1                          ; transparent
 mov     [esp+44Ch+var_9C], eax
 mov     eax, [esp+44Ch+selected_misc]   ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, dword ptr [esp+44Ch+var_5C]
 imul    edx, ds:dword_4EA2A4[eax], 7    ; y
 mov     esi, ds:dword_4EA294[eax]
@@ -92593,7 +92214,7 @@ mov     [esp+448h+selected_item1], eax
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
 mov     eax, [esp+448h+icon_number]     ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+448h+var_68]
 imul    edx, ds:dword_4EA2A4[eax], 7    ; Signed Multiply
 mov     ebx, ds:dword_4EA294[eax]
@@ -92647,7 +92268,7 @@ mov     eax, 3
 mov     edx, 1                          ; transparent
 mov     [esp+44Ch+a1], eax
 mov     eax, [esp+44Ch+selected_misc]   ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, dword ptr [esp+44Ch+var_5C]
 imul    edx, ds:dword_4EA2A4[eax], 7    ; y
 imul    edi, ds:dword_4EA294[eax], 280h ; Signed Multiply
@@ -92705,7 +92326,7 @@ mov     [esp+448h+selected_item1], eax
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
 mov     eax, [esp+448h+icon_number]     ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+448h+var_68]
 imul    edx, ds:dword_4EA2A4[eax], 7    ; Signed Multiply
 imul    edi, ds:dword_4EA294[eax], 280h ; Signed Multiply
@@ -92771,7 +92392,7 @@ xor     ecx, ecx                        ; x_pos
 inc     eax                             ; image_number
 xor     ebx, ebx                        ; y_pos
 mov     [esp+448h+icon_number], eax
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, ebp
 mov     [esp+448h+var_B4], eax
 mov     eax, dword ptr [esp+448h+var_5C]
@@ -94019,7 +93640,7 @@ xor     eax, eax                        ; target_time
 mov     edx, 1
 call    wait_palette_animation_          ; Call Procedure
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, ebp                        ; buffer
 call    copy_buffer_to_screen_and_unlock_ ; Call Procedure
 call    redraw_                          ; Call Procedure
@@ -94184,7 +93805,7 @@ xor     ebx, ebx                        ; y_pos
 xor     eax, eax                        ; image_number
 mov     [esp+548h+var_40], esi
 mov     esi, [esp+548h+bin_ptr]         ; bin_ptr
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 cmp     ds:dword_4EB8B8, 0              ; Compare Two Operands
 jz      loc_4452AA                      ; Jump if Zero (ZF=1)
 mov     esi, offset dif_simple_str
@@ -94570,7 +94191,7 @@ xor     eax, eax                        ; target_time
 mov     edx, 1
 call    wait_palette_animation_          ; Call Procedure
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, ebp                        ; buffer
 call    copy_buffer_to_screen_and_unlock_ ; Call Procedure
 call    redraw_                          ; Call Procedure
@@ -95146,7 +94767,7 @@ mov     ecx, ss:(dword_4EB8E0+2)[ebp]
 mov     ebx, ss:dword_4EB8E0[ebp]
 sar     ecx, 10h                        ; x_pos
 sar     ebx, 10h                        ; y_pos
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 
 loc_445491:                             ; CODE XREF: sub_4453EF+59\u2191j sub_4453EF+63\u2191j
 mov     eax, ss:(map_const_5_who+2)[ebp]
@@ -95171,7 +94792,7 @@ sar     ebx, 10h                        ; Shift Arithmetic Right
 mov     eax, edx                        ; image_number
 add     ecx, 1Eh                        ; x_pos
 add     ebx, 1Eh                        ; y_pos
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     esi, ss:dword_4EB8EA[ebp]
 push    esi
 push    offset aI                       ; "%i"
@@ -95264,7 +94885,7 @@ sar     eax, 10h                        ; Shift Arithmetic Right
 mov     [esp+28h+keycode], esi
 add     eax, esi                        ; image_number
 mov     esi, [esp+28h+bin_ptr]          ; bin_ptr
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     esi, [esp+28h+bin_ptr]          ; img_ptr
 mov     eax, [esp+28h+keycode]          ; img_num
 call    get_char_IMG_width              ; Call Procedure
@@ -95381,7 +95002,7 @@ mov     edi, ebp                        ; buffer
 xor     ecx, ecx                        ; x_pos
 xor     ebx, ebx                        ; y_pos
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, ebp                        ; buffer
 call    copy_buffer_to_screen_and_unlock_ ; Call Procedure
 call    redraw_                          ; Call Procedure
@@ -95440,7 +95061,7 @@ xor     eax, eax                        ; target_time
 mov     edx, 1
 call    wait_palette_animation_          ; Call Procedure
 xor     eax, eax                        ; image_number
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     edx, 0Ah                        ; a2
 mov     eax, ebp                        ; buffer
 mov     ecx, 302h                       ; a4
@@ -98817,7 +98438,7 @@ mov     esi, ds:general_bin_ptr         ; bin_ptr
 xor     edx, edx                        ; transparent
 xor     ecx, ecx                        ; y_pos
 mov     edi, SIDEBAR_BUFFER_PTR
-call    draw_IMG_in_buffer
+call    draw_IMG_in_buffer_
 call    draw_all                        ; Call Procedure
 call    draw_map_and_game_screen_        ; Call Procedure
 inc     ebp                             ; Increment by 1
@@ -100560,7 +100181,7 @@ mov     esi, ebx                        ; bin_ptr
 xor     ecx, ecx                        ; x_pos
 xor     eax, eax                        ; image_number
 xor     ebx, ebx                        ; y_pos
-call    draw_IMG_in_buffer              ; Call Procedure
+call    draw_IMG_in_buffer_              ; Call Procedure
 mov     eax, [esp+0CCh+buffer]          ; buffer
 mov     ecx, 1E2h                       ; a4
 mov     edi, (offset num_menu_lines+2)
