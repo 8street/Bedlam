@@ -23,15 +23,15 @@ clang++ -m32 -c -DSDL_MAIN_HANDLED -I ../../CPP_sources -std=c++17 \
     ../../CPP_sources/resolutions.cpp \
     ../../CPP_sources/save.cpp \
     ../../CPP_sources/wav.cpp \
-    ../tests/main.cpp \
-    ../tests/test_bin_file.cpp \
-    ../tests/test_exported_func.cpp \
-    ../tests/test_file.cpp \
-    ../tests/test_helper.cpp \
-    ../tests/test_render_position.cpp \
-    ../tests/test_resolutions.cpp \
-    ../tests/test_save.cpp \
-    ../tests/test_wav.cpp || exit 1
+    ../../tests/main.cpp \
+    ../../tests/test_bin_file.cpp \
+    ../../tests/test_exported_func.cpp \
+    ../../tests/test_file.cpp \
+    ../../tests/test_helper.cpp \
+    ../../tests/test_render_position.cpp \
+    ../../tests/test_resolutions.cpp \
+    ../../tests/test_save.cpp \
+    ../../tests/test_wav.cpp || exit 1
 
 cd ..
 
