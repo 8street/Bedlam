@@ -1,5 +1,6 @@
 #include "helper_draw.h"
 
+#include <cstddef>
 #include <cstring>
 
 #include "bedlam_draw.h" // ORIGINAL_GAME_WIDTH, the BIN row stride
