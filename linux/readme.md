@@ -72,3 +72,15 @@ cd Bedlam/linux
 chmod +x compile.sh
 ./compile.sh
 ```
+
+### Tests
+
+To build and run the test suite (no original game files required):
+
+```bash
+cd Bedlam/linux
+chmod +x run_tests.sh
+./run_tests.sh
+```
+
+The script uses the same 32 bit clang toolchain as compile.sh, compiles only the CPP_sources files under test plus the tests/ folder, links the result to bedlam_tests and runs it. The exit code is non-zero when an assertion fails.
