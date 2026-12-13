@@ -2,6 +2,7 @@
 // Minimal test harness. No external framework, no CTest, no dynamic discovery:
 // tests are plain functions registered at static initialization time and run by
 // tests/main.cpp. A non-zero exit code is all CI needs.
+#include <cstdint>
 #include <cstdio>
 #include <sstream>
 #include <string>
