@@ -40,6 +40,9 @@ Read this file before making changes.
   `bedlam_draw.h`, `keyboard.h`, `mouse.h`, `main.h`, and others.
   Any signature change must be applied on **both** sides, including exact
   symbol spelling (`option casemap:none` means names are case-sensitive).
+  `extrn name:proc` resolves to `_name` with MASM/COFF on Windows and to the
+  bare `name` with JWasm/ELF on Linux, matching MSVC and clang `extern "C"`
+  naming; never write the underscore manually in `bedlam.inc` or the ASM.
 - Many ASM entry points are `__fastcall` wrappers: they save
   `EBX/ECX/EDX/ESI/EDI`, push arguments onto the stack, call the C++
   function, then restore registers and return a value in `EAX`.
@@ -53,9 +56,9 @@ Read this file before making changes.
 - Rendering code contains hardcoded geometry and a 640-byte screen stride
   (for example, `&buffer[640 * y + x]`). Audit all buffer arithmetic before
   changing resolution, screen width, or buffer layout constants.
-- IDA-generated names (`loc_401000`, `v6`, `v7`) and hexadecimal address
-  comments (`// 00401E39`) are intentional cross-references to the original
-  binary. Keep them when moving or porting code; do not rename them for style.
+- Every C++ port of an ASM routine documents the routine with the original
+  hexadecimal address comment (for example `// 00401E39`) so the C++ code can
+  be traced back to the disassembly and the IDA database.
 - The disassembly comes from optimized Watcom C output. A `proc` does not
   necessarily end with a local `retn`: the compiler merged common epilogues,
   so a function may leave through a `jmp` to a shared tail elsewhere in the
@@ -213,16 +216,34 @@ GitHub Actions verify the other one on the pull request.
 
 - **Porting an ASM routine to C++:** the long-term goal is to move game logic
   into `CPP_sources/` gradually while touching `ASM_sources/` as little as
-  possible. Never delete the original ASM function during a port; keep its
-  `extern "C"` entry point. Validate the new C++ implementation in Debug
-  builds — compare simple results such as return values and report mismatches
-  with `std::cout`. For functions with side effects (buffers, globals, SDL,
-  sound, files), run one implementation at a time behind a Debug switch and
-  compare observable behavior in the game; do not add complex
-  state-duplication scaffolding unless explicitly needed. Copy the original
-  address comment into the new function, keep the exact signature and calling
-  convention, and update both `bedlam.inc` and the matching header when the
-  symbol set changes.
+  possible. Remove the ASM proc body from `bedlam.asm` instead of keeping ASM
+  and C++ implementations side by side for comparison; the deleted body stays
+  available in git history and the IDA database. The established migration is:
+  replace the body with a thin wrapper proc that keeps the entry point (named
+  with a trailing underscore, for example `draw_tile_`), add
+  `extrn <name>:proc` to `bedlam.inc`, rename every `call <name>` to
+  `call <name>_`, and convert the C++ declaration to `extern "C"` in the same
+  commit so the linker resolves the `extrn`. The wrapper preserves all
+  registers for its ASM callers and converts the original Watcom register
+  arguments to the C++ cdecl signature. Copy the original address comment
+  into the new function, keep the exact signature and calling convention, and
+  update both `bedlam.inc` and the matching header when the symbol set changes.
+  Validate the ported function in a Debug build: compare simple results such
+  as return values and report mismatches with `std::cout`; for functions with
+  side effects (buffers, globals, SDL, sound, files) observe the behavior in
+  the game itself.
+- **IDA annotations are not trustworthy.** A `usercall` signature may have
+  swapped argument names (an argument IDA calls `x_pos` may actually be the
+  row, see the `0x280` stride multiply) and a return-value annotation may be
+  residue of `lodsb` / `movsb` rather than a real result. Verify argument
+  roles and the return value against how the body uses them and document the
+  discrepancy in the ported function's comment.
+- **Globals touched by an ASM proc being removed:** enumerate every reader and
+  writer first. Some globals are used only inside the proc body
+  (`palette_ptr1`) and become dead when it is removed. If the body only took
+  a code path while a global that other code also writes (`const1_1`) had a
+  certain value, check that all live callers run with a consistent value, and
+  document the simplification in the ported function's comment.
 - **Fixing a crash:** reproduce it with original game files first, note the
   game state and screen (menu, briefing, mission), then use the Debug
   build's console output. Do not "fix" a crash by silently skipping game

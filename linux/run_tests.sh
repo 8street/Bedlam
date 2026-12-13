@@ -16,7 +16,8 @@ echo ============= compile tests =============
 clang++ -m32 -c -DSDL_MAIN_HANDLED -I ../../CPP_sources -std=c++17 \
     $(pkg-config --cflags SDL2_mixer sdl2) \
     ../../CPP_sources/bin_file.cpp \
-    ../../CPP_sources/exported_func.cpp \
+    ../../CPP_sources/bedlam_draw.cpp \
+    ../../CPP_sources/helper_draw.cpp \
     ../../CPP_sources/file.cpp \
     ../../CPP_sources/helper.cpp \
     ../../CPP_sources/render_position.cpp \
@@ -24,8 +25,9 @@ clang++ -m32 -c -DSDL_MAIN_HANDLED -I ../../CPP_sources -std=c++17 \
     ../../CPP_sources/save.cpp \
     ../../CPP_sources/wav.cpp \
     ../../tests/main.cpp \
+    ../../tests/engine_stubs.cpp \
     ../../tests/test_bin_file.cpp \
-    ../../tests/test_exported_func.cpp \
+    ../../tests/test_bedlam_draw.cpp \
     ../../tests/test_file.cpp \
     ../../tests/test_helper.cpp \
     ../../tests/test_render_position.cpp \

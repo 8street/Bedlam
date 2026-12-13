@@ -2,7 +2,7 @@
 #include <cstring>
 #include <vector>
 
-#include "exported_func.h"
+#include "bedlam_draw.h"
 #include "test_framework.h"
 #include "test_util.h"
 
@@ -11,8 +11,9 @@ namespace
     constexpr int k_buffer_width = 640;
     constexpr int k_buffer_height = 480;
 
-    // The engine draws into a fixed 640 byte wide screen buffer, every test needs
-    // one of its own.
+    // The decoders draw into a fixed 640 byte wide buffer regardless of
+    // GAME_SCREEN_WIDTH (that variable sizes the wider GAME_SCREEN_PTR buffer),
+    // so every test gets one of its own.
     class Screen_buffer
     {
     public:
@@ -74,7 +75,13 @@ TEST(draw_img_in_buffer_uses_a_640_byte_row_stride)
     const std::vector<uint8_t> bin = test_util::build_bin({ image });
     Screen_buffer screen;
 
+    // The engine sets GAME_SCREEN_WIDTH to the width of its own game screen
+    // buffer (960 at the original resolution); the decoders must ignore it and
+    // keep the hardcoded 0x280 stride of the original.
+    const int32_t previous_stride = GAME_SCREEN_WIDTH;
+    GAME_SCREEN_WIDTH = 960;
     draw_IMG_in_buffer(0, 0, 0, 0, screen.data(), bin.data());
+    GAME_SCREEN_WIDTH = previous_stride;
 
     CHECK_EQ(7, screen.at(0, 0));
     CHECK_EQ(8, screen.at(0, 1));
@@ -319,17 +326,44 @@ TEST(draw_tile_copies_a_raw_64x64_tile_and_skips_zero_pixels)
     image.data[63 * 64 + 63] = 0x44;
 
     const std::vector<uint8_t> bin = test_util::build_bin({ image });
-    std::vector<uint8_t> screen(static_cast<size_t>(k_buffer_width) * k_buffer_height, 0x55);
+    Screen_buffer screen;
+    screen.fill(0x55);
     const uint8_t palette[256] = { 0 };
 
     draw_tile(0, 0, const_cast<uint8_t *>(palette), screen.data(), bin.data());
 
-    CHECK_EQ(0x11, screen[0]);
-    CHECK_EQ(0x22, screen[63]);
-    CHECK_EQ(0x33, screen[63 * 640]);
-    CHECK_EQ(0x44, screen[63 * 640 + 63]);
-    CHECK_EQ(0x55, screen[1]);
-    CHECK_EQ(0x55, screen[64]);
+    CHECK_EQ(0x11, screen.at(0, 0));
+    CHECK_EQ(0x22, screen.at(63, 0));
+    CHECK_EQ(0x33, screen.at(0, 63));
+    CHECK_EQ(0x44, screen.at(63, 63));
+    CHECK_EQ(0x55, screen.at(1, 0));
+    CHECK_EQ(0x55, screen.at(0, 1));
+}
+
+TEST(draw_tile_uses_a_640_byte_row_stride)
+{
+    // Like draw_IMG_in_buffer, draw_tile keeps the hardcoded 0x280 stride of the
+    // original. GAME_SCREEN_WIDTH describes the engine's wider game screen
+    // buffer (960 at 640x480) and must not leak into the decoders.
+    test_util::BIN_image image;
+    image.flags = 0; // plain 64x64 tile
+    image.width = 64;
+    image.height = 64;
+    image.data.assign(64 * 64, 0);
+    image.data[0 * 64 + 0] = 0x11;
+    image.data[1 * 64 + 63] = 0x22;
+
+    const std::vector<uint8_t> bin = test_util::build_bin({ image });
+    Screen_buffer screen;
+
+    const int32_t previous_stride = GAME_SCREEN_WIDTH;
+    GAME_SCREEN_WIDTH = 960;
+    draw_tile(0, 0, nullptr, screen.data(), bin.data());
+    GAME_SCREEN_WIDTH = previous_stride;
+
+    CHECK_EQ(0x11, screen.at(0, 0));
+    CHECK_EQ(0x22, screen.at(63, 1));
+    CHECK_EQ(0, screen.at(0, 1));
 }
 
 TEST(draw_tile_honours_the_drawn_position)
@@ -342,12 +376,86 @@ TEST(draw_tile_honours_the_drawn_position)
     image.data[0] = 0x99;
 
     const std::vector<uint8_t> bin = test_util::build_bin({ image });
-    std::vector<uint8_t> screen(static_cast<size_t>(k_buffer_width) * k_buffer_height, 0x55);
+    Screen_buffer screen;
+    screen.fill(0x55);
     const uint8_t palette[256] = { 0 };
 
     // (10, 20) inside the 640 wide buffer.
-    draw_tile(0, 0, const_cast<uint8_t *>(palette), &screen[20 * 640 + 10], bin.data());
+    draw_tile(0, 0, const_cast<uint8_t *>(palette), &screen.data()[20 * 640 + 10], bin.data());
 
-    CHECK_EQ(0x99, screen[20 * 640 + 10]);
-    CHECK_EQ(0x55, screen[20 * 640 + 11]);
+    CHECK_EQ(0x99, screen.at(10, 20));
+    CHECK_EQ(0x55, screen.at(11, 20));
+}
+
+TEST(draw_tile_rle_uses_the_position_words_and_the_row_counter)
+{
+    // An RLE tile header differs from the image header draw_IMG_in_buffer
+    // reads: word 0 is the payload size (>= 4 selects the 8 bit RLE branch),
+    // words 2 and 4 are the y and x position, word 6 is a zero gate and word
+    // 8 is the row counter the decoders loop over; the payload starts at
+    // offset 10. Most real GAMEGFX tiles have word 6 different from word 8,
+    // so pin which word drives the loop: gate 1 with 3 rows must draw exactly
+    // 3 rows at (x, y).
+    test_util::BIN_image image;
+    image.flags = 4;  // size word: 8 bit RLE branch, no offset words
+    image.width = 2;  // word 2: y position
+    image.height = 3; // word 4: x position
+
+    test_util::append_u16(image.data, 1); // word 6: zero gate, non zero
+    test_util::append_u16(image.data, 3); // word 8: three rows
+
+    // Each row is one literal pixel: command 0x40 ends the row and its length
+    // bits select a single byte, which the palette turns into 0xEE.
+    const std::vector<uint8_t> payload = { 0x40, 0x11, 0x40, 0x11, 0x40, 0x11 };
+    image.data.insert(image.data.end(), payload.begin(), payload.end());
+
+    const std::vector<uint8_t> bin = test_util::build_bin({ image });
+    Screen_buffer screen;
+    screen.fill(0x55);
+
+    uint8_t palette[256] = { 0 };
+    palette[0x11] = 0xEE;
+
+    draw_tile(0, 0, palette, screen.data(), bin.data());
+
+    CHECK_EQ(0xEE, screen.at(3, 2));
+    CHECK_EQ(0xEE, screen.at(3, 3));
+    CHECK_EQ(0xEE, screen.at(3, 4));
+    // The neighbours stay untouched: the tile is exactly one pixel wide and
+    // the loop stopped after the word 8 rows.
+    CHECK_EQ(0x55, screen.at(4, 2));
+    CHECK_EQ(0x55, screen.at(3, 5));
+}
+
+TEST(draw_tile_rle_with_a_zero_gate_or_row_word_draws_nothing)
+{
+    // Both the gate word and the row counter return without drawing when
+    // zero, even though the other one is non zero (original jz checks).
+    test_util::BIN_image zero_gate;
+    zero_gate.flags = 4;
+    test_util::append_u16(zero_gate.data, 0); // word 6 gate: zero
+    test_util::append_u16(zero_gate.data, 3); // word 8: three rows
+
+    test_util::BIN_image zero_rows;
+    zero_rows.flags = 4;
+    test_util::append_u16(zero_rows.data, 1); // word 6 gate: non zero
+    test_util::append_u16(zero_rows.data, 0); // word 8: zero rows
+
+    const std::vector<uint8_t> payload = { 0x40, 0x11, 0x40, 0x11, 0x40, 0x11 };
+    zero_gate.data.insert(zero_gate.data.end(), payload.begin(), payload.end());
+    zero_rows.data.insert(zero_rows.data.end(), payload.begin(), payload.end());
+
+    const std::vector<uint8_t> bin = test_util::build_bin({ zero_gate, zero_rows });
+    Screen_buffer screen;
+    screen.fill(0x55);
+
+    uint8_t palette[256] = { 0 };
+    palette[0x11] = 0xEE;
+
+    draw_tile(0, 0, palette, screen.data(), bin.data());
+    draw_tile(1, 0, palette, screen.data(), bin.data());
+
+    CHECK_EQ(0x55, screen.at(0, 0));
+    CHECK_EQ(0x55, screen.at(0, 1));
+    CHECK_EQ(0x55, screen.at(0, 2));
 }

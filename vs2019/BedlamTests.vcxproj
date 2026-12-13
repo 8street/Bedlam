@@ -19,7 +19,7 @@
     <ClInclude Include="..\CPP_sources\bedlam.h" />
     <ClInclude Include="..\CPP_sources\bedlam_draw.h" />
     <ClInclude Include="..\CPP_sources\bin_file.h" />
-    <ClInclude Include="..\CPP_sources\exported_func.h" />
+    <ClInclude Include="..\CPP_sources\helper_draw.h" />
     <ClInclude Include="..\CPP_sources\file.h" />
     <ClInclude Include="..\CPP_sources\helper.h" />
     <ClInclude Include="..\CPP_sources\render_position.h" />
@@ -30,7 +30,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\CPP_sources\bin_file.cpp" />
-    <ClCompile Include="..\CPP_sources\exported_func.cpp" />
+    <ClCompile Include="..\CPP_sources\bedlam_draw.cpp" />
+    <ClCompile Include="..\CPP_sources\helper_draw.cpp" />
     <ClCompile Include="..\CPP_sources\file.cpp" />
     <ClCompile Include="..\CPP_sources\helper.cpp" />
     <ClCompile Include="..\CPP_sources\render_position.cpp" />
@@ -38,8 +39,9 @@
     <ClCompile Include="..\CPP_sources\save.cpp" />
     <ClCompile Include="..\CPP_sources\wav.cpp" />
     <ClCompile Include="..\tests\main.cpp" />
+    <ClCompile Include="..\tests\engine_stubs.cpp" />
     <ClCompile Include="..\tests\test_bin_file.cpp" />
-    <ClCompile Include="..\tests\test_exported_func.cpp" />
+    <ClCompile Include="..\tests\test_bedlam_draw.cpp" />
     <ClCompile Include="..\tests\test_file.cpp" />
     <ClCompile Include="..\tests\test_helper.cpp" />
     <ClCompile Include="..\tests\test_render_position.cpp" />

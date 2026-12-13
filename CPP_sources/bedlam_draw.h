@@ -60,3 +60,35 @@ extern "C" void copy_screen_to_buffer(uint8_t *buffer_ptr);
 extern "C" void get_screen_buffer_ptr();
 extern "C" void correct_screen_pos();
 extern "C" void unlock_screen_surface();
+
+// 00401E39 draw_IMG_in_buffer: decodes image image_number from a BIN file into
+// a fixed 640 byte wide buffer at (y_pos, x_pos); rows are a hardcoded 640
+// bytes apart (the 0x280 stride of the original, not GAME_SCREEN_WIDTH). IDA
+// names the third usercall argument (ecx) x_pos and the fourth (ebx) y_pos,
+// but the code multiplies ecx by the row stride and adds ebx as the column,
+// so the parameter order below follows the actual behaviour. When the header
+// flag bit 1 is set, the image is drawn at
+// y_pos + delta_y / x_pos + delta_x instead.
+// bedlam.asm calls this through the draw_IMG_in_buffer_ wrapper that converts
+// the original Watcom register arguments to this cdecl signature; the ASM body
+// was ported here and removed from bedlam.asm.
+extern "C" void draw_IMG_in_buffer(
+    int32_t image_number, int16_t transparent, int32_t y_pos, int32_t x_pos, uint8_t *buffer, const uint8_t *bin_ptr);
+
+// 00401471 draw_tile: decodes image img_num from a BIN file onto the screen at
+// screen_pos; rows are the same hardcoded 640 bytes apart. The image size word
+// selects the payload format:
+//   0      64x64 raw tile (header is 6 bytes)
+//   1..3   16 bit RLE tile (header: y, x, width, height)
+//   >= 4   8 bit RLE tile (header: y, x, width, height)
+// A palette turns each source byte into palette[byte]; without a palette the
+// decoders copy the bytes as-is. The ofst argument corresponds to the EDX
+// register the original ASM callers fill with the tile fire/animation flag;
+// draw_tile never reads it, so it is kept only for call compatibility.
+// The original also required the global const1_1 to be non zero to take the
+// palette translation paths; every live caller that passes a palette runs with
+// const1_1 set, so the port keys on the palette pointer alone.
+// bedlam.asm calls this through the draw_tile_ wrapper that converts the
+// original Watcom register arguments to this cdecl signature; the ASM body was
+// ported here and removed from bedlam.asm.
+extern "C" void draw_tile(int32_t img_num, int32_t ofst, uint8_t *palette, uint8_t *screen_pos, const uint8_t *bin_ptr);

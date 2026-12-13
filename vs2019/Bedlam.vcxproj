@@ -27,7 +27,7 @@
     <ClInclude Include="..\CPP_sources\bedlam.h" />
     <ClInclude Include="..\CPP_sources\bedlam_draw.h" />
     <ClInclude Include="..\CPP_sources\bin_file.h" />
-    <ClInclude Include="..\CPP_sources\exported_func.h" />
+    <ClInclude Include="..\CPP_sources\helper_draw.h" />
     <ClInclude Include="..\CPP_sources\file.h" />
     <ClInclude Include="..\CPP_sources\helper.h" />
     <ClInclude Include="..\CPP_sources\ingame_music.h" />
@@ -59,7 +59,7 @@
   <ItemGroup>
     <ClCompile Include="..\CPP_sources\bedlam_draw.cpp" />
     <ClCompile Include="..\CPP_sources\bin_file.cpp" />
-    <ClCompile Include="..\CPP_sources\exported_func.cpp" />
+    <ClCompile Include="..\CPP_sources\helper_draw.cpp" />
     <ClCompile Include="..\CPP_sources\file.cpp" />
     <ClCompile Include="..\CPP_sources\helper.cpp" />
     <ClCompile Include="..\CPP_sources\ingame_music.cpp" />
