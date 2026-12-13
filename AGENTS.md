@@ -31,7 +31,7 @@ Read this file before making changes.
 | `tests/` | Self-contained test suite: custom framework (`test_framework.h`) plus unit and integration tests for the pure C++ parts of the engine | Add new `test_*.cpp` files here and register them in `vs2019/BedlamTests.vcxproj` and `linux/run_tests.sh` |
 | `.github/workflows/` | CI workflows: game builds (MSBuild, LinuxBuild) and test runs (WindowsTests, LinuxTests), triggered on push and PR to `master` | Keep all four workflows working |
 | `README.md` | User-facing build and run instructions | Update when build or run steps change |
-| `doc/tests.md` | Test suite documentation | Update when the tests or their CI change |
+| `doc/` | Project documentation | Update when the documented processes change |
 
 ## 3. Assembly/C++ boundary (read before touching either side)
 
