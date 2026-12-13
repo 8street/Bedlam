@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "exported_func.h"
+#include "bedlam_draw.h"
 #include "sdl_texture.h"
 #include "sdl_window.h"
 

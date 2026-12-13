@@ -76,7 +76,7 @@
     <ClInclude Include="..\CPP_sources\bin_file.h">
       <Filter>CPP sources</Filter>
     </ClInclude>
-    <ClInclude Include="..\CPP_sources\exported_func.h">
+    <ClInclude Include="..\CPP_sources\helper_draw.h">
       <Filter>CPP sources</Filter>
     </ClInclude>
     <ClInclude Include="..\CPP_sources\file.h">
@@ -165,7 +165,7 @@
     <ClCompile Include="..\CPP_sources\bin_file.cpp">
       <Filter>CPP sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\CPP_sources\exported_func.cpp">
+    <ClCompile Include="..\CPP_sources\helper_draw.cpp">
       <Filter>CPP sources</Filter>
     </ClCompile>
     <ClCompile Include="..\CPP_sources\file.cpp">

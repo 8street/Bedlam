@@ -1,6 +1,5 @@
 #include <iostream>
 
-#include "exported_func.h"
 #include "file.h"
 #include "mouse.h"
 #include "sdl_cursor.h"

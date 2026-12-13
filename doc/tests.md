@@ -1,6 +1,6 @@
 # Tests
 
-The repository contains a small self-contained test suite (no third-party framework) in the tests/ folder. It builds the pure C++ parts of the engine (helper functions, resolutions, render positions, WAV loading, RLE/raw image drawing, File/save/BIN file formats) and runs them against fixtures generated at runtime, so no original game files are needed.
+The repository contains a small self-contained test suite (no third-party framework) in the tests/ folder. It builds the pure C++ parts of the engine (helper functions, resolutions, render positions, WAV loading, RLE/raw image drawing, File/save/BIN file formats) and runs them against fixtures generated at runtime, so no original game files are needed. The suite links tests/engine_stubs.cpp, a link-only TU that defines the assembly-owned globals and the SDL window/event/timer symbols referenced by bedlam_draw.cpp; the tests never call those functions.
 
 ### Windows
 
