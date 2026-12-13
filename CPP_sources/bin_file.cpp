@@ -1,5 +1,6 @@
 #include "bin_file.h"
 #include "helper.h"
+#include <cstring>
 #include <iostream>
 
 BIN_File::BIN_File()
@@ -79,6 +80,14 @@ int BIN_File::get_img_y_offset(int img) const
     return 0;
 }
 
+const uint8_t *BIN_File::get_img_header_ptr(const uint8_t *bin_ptr, int32_t img)
+{
+    const uint8_t *entry = &bin_ptr[4 * img + 2];
+    uint32_t offset;
+    std::memcpy(&offset, entry, sizeof(offset));
+    return entry + offset;
+}
+
 uint8_t *BIN_File::get_img_header_ptr(int img)
 {
     if (img > UINT16_MAX || img > get_img_count() - 1)
@@ -86,10 +95,7 @@ uint8_t *BIN_File::get_img_header_ptr(int img)
         std::cout << "ERROR: img > img count: " << img << " > " << get_img_count() - 1;
         exit(405);
     }
-    const uint32_t header_size = 2;
-    uint8_t *bin_ptr = get_ptr();
-    const uint32_t img_addr = *(uint32_t *)&bin_ptr[4 * img + header_size];
-    return &bin_ptr[4 * img + header_size + img_addr];
+    return const_cast<uint8_t *>(get_img_header_ptr(get_ptr(), img));
 }
 
 uint8_t *BIN_File::get_img_data_ptr(int img)
@@ -104,10 +110,7 @@ const uint8_t *BIN_File::get_img_header_ptr(int img) const
         std::cout << "ERROR: img > img count: " << img << " > " << get_img_count() - 1;
         exit(405);
     }
-    const uint32_t header_size = 2;
-    const uint8_t *bin_ptr = get_ptr();
-    const uint32_t img_addr = *(uint32_t *)&bin_ptr[4 * img + header_size];
-    return &bin_ptr[4 * img + header_size + img_addr];
+    return get_img_header_ptr(get_ptr(), img);
 }
 
 const uint8_t *BIN_File::get_img_data_ptr(int img) const

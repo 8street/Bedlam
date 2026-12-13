@@ -1,5 +1,6 @@
 #include "bedlam_draw.h"
 #include "bedlam.h"
+#include "bin_file.h"
 #include "helper.h"
 #include "helper_draw.h"
 #include "sdl_event.h"
@@ -114,7 +115,7 @@ namespace
 void draw_IMG_in_buffer(
     int32_t image_number, int16_t transparent, int32_t y_pos, int32_t x_pos, uint8_t *buffer, const uint8_t *bin_ptr)
 {
-    const uint8_t *src = find_bin_image(bin_ptr, image_number);
+    const uint8_t *src = BIN_File::get_img_header_ptr(bin_ptr, image_number);
 
     const uint16_t header_flags = read_header_word(src);
     if (header_flags & IMAGE_FLAG_OFFSETS)
@@ -148,7 +149,7 @@ void draw_IMG_in_buffer(
 // are 640 bytes apart.
 void draw_tile(int32_t img_num, int32_t ofst, uint8_t *palette, uint8_t *screen_pos, const uint8_t *bin_ptr)
 {
-    const uint8_t *src = find_bin_image(bin_ptr, img_num);
+    const uint8_t *src = BIN_File::get_img_header_ptr(bin_ptr, img_num);
 
     const uint16_t size = read_header_word(src);
     if (size == 0)

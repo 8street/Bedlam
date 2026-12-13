@@ -37,14 +37,6 @@ namespace
     }
 } // namespace
 
-const uint8_t *find_bin_image(const uint8_t *bin_ptr, int32_t image_number)
-{
-    const uint8_t *entry = &bin_ptr[4 * image_number + 2];
-    uint32_t offset;
-    memcpy(&offset, entry, sizeof(offset));
-    return entry + offset;
-}
-
 void draw_image_raw(const uint8_t *src, uint8_t *dst, int width, int height, bool transparent)
 {
     for (int row = 0; row < height; ++row)

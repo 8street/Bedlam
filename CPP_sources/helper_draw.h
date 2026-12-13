@@ -12,11 +12,6 @@
 // wider GAME_SCREEN_PTR buffer).
 constexpr int BIN_ROW_STRIDE = 640;
 
-// Resolves the offset table entry of image image_number into the start of its
-// header. The 16 bit image count at the beginning of a BIN file is followed by
-// one 32 bit offset per image, stored relative to the entry itself (00401E44).
-const uint8_t *find_bin_image(const uint8_t *bin_ptr, int32_t image_number);
-
 // Raw image (header flag bit 0 clear): width bytes per row are copied as-is.
 // With transparent != 0 a zero source byte leaves the destination byte
 // untouched instead of being written (00401ECE / 00401EE7).
