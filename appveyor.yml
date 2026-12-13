@@ -1,0 +1,16 @@
+version: 1.0.{build}
+
+# When a branch has an open pull request, AppVeyor builds the same commit
+# twice: once as a branch build (continuous-integration/appveyor/branch) and
+# once as a PR build (continuous-integration/appveyor/pr). Keep only the PR
+# build so every commit gets a single AppVeyor status.
+skip_branch_with_pr: true
+
+image: Visual Studio 2022
+
+# The solution lives in vs2019/, not in the repository root, so point the
+# default MSBuild mode at it explicitly. An appveyor.yml in the repository
+# overrides all settings made in the AppVeyor project UI.
+build:
+  project: vs2019/Bedlam.sln
+  verbosity: minimal
