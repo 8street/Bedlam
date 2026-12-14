@@ -117,16 +117,16 @@ void draw_IMG_in_buffer(
 {
     const uint8_t *src = BIN_File::get_img_header_ptr(bin_ptr, image_number);
 
-    const uint16_t header_flags = read_header_word(src);
+    const uint16_t header_flags = read_word_with_shift(src);
     if (header_flags & IMAGE_FLAG_OFFSETS)
     {
         // The two delta words are added zero-extended (original movzx).
-        y_pos += read_header_word(src);
-        x_pos += read_header_word(src);
+        y_pos += read_word_with_shift(src);
+        x_pos += read_word_with_shift(src);
     }
 
-    const int width = read_header_word(src);
-    const int height = read_header_word(src);
+    const int width = read_word_with_shift(src);
+    const int height = read_word_with_shift(src);
     if (width == 0 || height == 0)
         return;
 
@@ -151,7 +151,7 @@ void draw_tile(int32_t img_num, int32_t ofst, uint8_t *palette, uint8_t *screen_
 {
     const uint8_t *src = BIN_File::get_img_header_ptr(bin_ptr, img_num);
 
-    const uint16_t size = read_header_word(src);
+    const uint16_t size = read_word_with_shift(src);
     if (size == 0)
     {
         draw_tile_plain(src, screen_pos);
@@ -162,10 +162,10 @@ void draw_tile(int32_t img_num, int32_t ofst, uint8_t *palette, uint8_t *screen_
     // gates the image (a zero width draws nothing); the decoders loop over the
     // height word, which is the row counter of the original (ebx loaded at
     // 00401532 / 00401607, decremented once per row).
-    const int y = read_header_word(src);
-    const int x = read_header_word(src);
-    const int width = read_header_word(src);
-    const int height = read_header_word(src);
+    const int y = read_word_with_shift(src);
+    const int x = read_word_with_shift(src);
+    const int width = read_word_with_shift(src);
+    const int height = read_word_with_shift(src);
     if (width == 0 || height == 0)
         return;
 

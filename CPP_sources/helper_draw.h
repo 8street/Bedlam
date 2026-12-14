@@ -12,7 +12,7 @@
 #endif
 
 #include "bedlam_draw.h" // ORIGINAL_GAME_WIDTH, the BIN row stride
-#include "helper.h"      // read_header_word, fill_buffer_with_zeros
+#include "helper.h"      // read_word_with_shift, fill_buffer_with_zeros
 
 // The image decoders of the BIN file format, ported from the ASM decoders of
 // draw_IMG_in_buffer (00401E39) and draw_tile (00401471). They are shared by
@@ -24,7 +24,7 @@
 // ORIGINAL_GAME_WIDTH bytes apart (the 0x280 stride of the original, not the
 // width of the wider GAME_SCREEN_PTR buffer).
 //
-// Like the hot helpers in helper.h (read_header_word) every decoder is inline:
+// Like the hot helpers in helper.h (read_word_with_shift) every decoder is inline:
 // each draw_* entry point calls one decoder per image on the per frame path,
 // and the definition must be in this header for bedlam_draw.cpp to inline it.
 
@@ -68,13 +68,13 @@ namespace
             _mm_storeu_si128(
                 reinterpret_cast<__m128i *>(dst + x), _mm_or_si128(_mm_and_si128(keep, d), _mm_andnot_si128(keep, s)));
         }
-        for (; x < width; ++x)
+        for (; x < width; x++)
         {
             if (src[x] != 0)
                 dst[x] = src[x];
         }
 #else
-        for (size_t x = 0; x < width; ++x)
+        for (size_t x = 0; x < width; x++)
         {
             if (src[x] != 0)
                 dst[x] = src[x];
@@ -88,7 +88,7 @@ namespace
 // untouched instead of being written (00401ECE / 00401EE7).
 inline void draw_image_raw(const uint8_t *src, uint8_t *dst, size_t width, int height, bool transparent)
 {
-    for (int row = 0; row < height; ++row)
+    for (int row = 0; row < height; row++)
     {
         if (transparent)
             copy_row_skipping_zeros(src, dst, width);
@@ -104,12 +104,12 @@ inline void draw_image_raw(const uint8_t *src, uint8_t *dst, size_t width, int h
 // writing (00401F03).
 inline void draw_image_rle16_transparent(const uint8_t *src, uint8_t *dst, int height)
 {
-    for (int row = 0; row < height; ++row)
+    for (int row = 0; row < height; row++)
     {
         uint8_t *row_start = dst;
         while (true)
         {
-            const uint16_t command = read_header_word(src);
+            const uint16_t command = read_word_with_shift(src);
             const size_t length = command & RLE16_LENGTH_MASK;
             if (command & RLE16_SKIP)
             {
@@ -134,12 +134,12 @@ inline void draw_image_rle16_transparent(const uint8_t *src, uint8_t *dst, int h
 // decoder (00401F48), skip runs fill the destination with zeros (00401F66).
 inline void draw_image_rle16_opaque(const uint8_t *src, uint8_t *dst, int height)
 {
-    for (int row = 0; row < height; ++row)
+    for (int row = 0; row < height; row++)
     {
         uint8_t *row_start = dst;
         while (true)
         {
-            const uint16_t command = read_header_word(src);
+            const uint16_t command = read_word_with_shift(src);
             const size_t length = command & RLE16_LENGTH_MASK;
             if (command & RLE16_SKIP)
             {
@@ -162,12 +162,12 @@ inline void draw_image_rle16_opaque(const uint8_t *src, uint8_t *dst, int height
 // palette[source byte]; skip runs move the destination forward (00401628).
 inline void draw_tile_rle16(const uint8_t *src, uint8_t *dst, int height, const uint8_t *palette)
 {
-    for (int row = 0; row < height; ++row)
+    for (int row = 0; row < height; row++)
     {
         uint8_t *row_start = dst;
         while (true)
         {
-            const uint16_t command = read_header_word(src);
+            const uint16_t command = read_word_with_shift(src);
             const size_t length = command & RLE16_LENGTH_MASK;
             if (command & RLE16_SKIP)
             {
@@ -175,8 +175,9 @@ inline void draw_tile_rle16(const uint8_t *src, uint8_t *dst, int height, const 
             }
             else
             {
-                // zero length run still draws one pixel and then wraps the 32
-                // bit counter.
+                // A zero length run still draws one pixel; the original then
+                // wrapped its 32 bit counter, which does not change the
+                // pixels drawn.
                 size_t remaining = length;
                 // Process 8 pixels per iteration
                 while (remaining >= 8)
@@ -194,11 +195,14 @@ inline void draw_tile_rle16(const uint8_t *src, uint8_t *dst, int height, const 
                     remaining -= 8;
                 }
 
-                // Handle leftover 0–7 pixels
-                do
+                // Handle the leftover 0–7 pixels; the run always draws at
+                // least one pixel.
+                for (size_t i = 0; i <= remaining; i++)
                 {
-                    *dst++ = palette[*src++];
-                } while (remaining--);
+                    *dst = palette[*src];
+                    dst++;
+                    src++;
+                }
             }
             if (command & RLE16_END_OF_ROW)
                 break;
@@ -211,12 +215,12 @@ inline void draw_tile_rle16(const uint8_t *src, uint8_t *dst, int height, const 
 // runs advance the destination (00401574).
 inline void draw_tile_rle16_no_palette(const uint8_t *src, uint8_t *dst, int height)
 {
-    for (int row = 0; row < height; ++row)
+    for (int row = 0; row < height; row++)
     {
         uint8_t *row_start = dst;
         while (true)
         {
-            const uint16_t command = read_header_word(src);
+            const uint16_t command = read_word_with_shift(src);
             const size_t length = command & RLE16_LENGTH_MASK;
             if (command & RLE16_SKIP)
             {
@@ -241,12 +245,13 @@ inline void draw_tile_rle16_no_palette(const uint8_t *src, uint8_t *dst, int hei
 // palette[source byte], length counts "length + 1" pixels (004015B6).
 inline void draw_tile_rle8(const uint8_t *src, uint8_t *dst, int height, const uint8_t *palette)
 {
-    for (int row = 0; row < height; ++row)
+    for (int row = 0; row < height; row++)
     {
         uint8_t *row_start = dst;
         while (true)
         {
-            const uint8_t command = *src++;
+            const uint8_t command = *src;
+            src++;
             const size_t length = (command & RLE8_LENGTH_MASK) + 1;
             if (command & RLE8_SKIP)
             {
@@ -254,8 +259,12 @@ inline void draw_tile_rle8(const uint8_t *src, uint8_t *dst, int height, const u
             }
             else
             {
-                for (size_t i = 0; i < length; ++i)
-                    *dst++ = palette[*src++];
+                for (size_t i = 0; i < length; i++)
+                {
+                    *dst = palette[*src];
+                    dst++;
+                    src++;
+                }
             }
             if (command & RLE8_END_OF_ROW)
                 break;
@@ -268,12 +277,13 @@ inline void draw_tile_rle8(const uint8_t *src, uint8_t *dst, int height, const u
 // (0040156F).
 inline void draw_tile_rle8_no_palette(const uint8_t *src, uint8_t *dst, int height)
 {
-    for (int row = 0; row < height; ++row)
+    for (int row = 0; row < height; row++)
     {
         uint8_t *row_start = dst;
         while (true)
         {
-            const uint8_t command = *src++;
+            const uint8_t command = *src;
+            src++;
             const size_t length = (command & RLE8_LENGTH_MASK) + 1;
             if (command & RLE8_SKIP)
             {
@@ -298,7 +308,7 @@ inline void draw_tile_rle8_no_palette(const uint8_t *src, uint8_t *dst, int heig
 inline void draw_tile_plain(const uint8_t *src, uint8_t *dst)
 {
     src += 4; // skip the two position words that follow the size word
-    for (int row = 0; row < 64; ++row)
+    for (int row = 0; row < 64; row++)
     {
         copy_row_skipping_zeros(src, dst, 64);
         src += 64;

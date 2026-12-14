@@ -8,6 +8,17 @@ Read this file before making changes.
 - This repository contains reverse-engineered source code for the 1996 game
   **Bedlam**, reconstructed from the original executable for cultural
   preservation and to make the game playable on modern operating systems.
+- Bedlam is a 2D isometric game with tiles and sprites, written
+  originally in C (the disassembly is Watcom C output).
+- In a mission the player is given one to three robots and controls them by
+  choosing which one is active.
+- The game consists of a main menu, a mission selection map, a briefing room,
+  a weapon shop and the mission itself. In a mission the robot is always drawn
+  in the center of the screen; the goal is to complete all missions, which
+  usually amount to destroying something.
+- The original resolution is 640x480. The port aims to support more resolutions
+  for modern monitors, so treat 640x480 as the reference size rather than a
+  hard limit and do not hardcode it where a setting exists.
 - The original game's behavior is the specification. Treat differences from
   the original as bugs unless they are deliberate, documented improvements
   (bug fixes, audio quality, SDL port, resolution options).
@@ -53,9 +64,20 @@ Read this file before making changes.
   Preserve that qualifier; these values change outside the C++ call stack.
 - This is a **32-bit x86** codebase only. Pointers and hardcoded offsets
   assume 32-bit; do not start a 64-bit port as part of an unrelated change.
+- Engine memory is a private pool, not the C runtime allocator:
+  `allocs_and_load_files` requests one fixed block at start-up (`const_max_mem`
+  holds the block size) and every object, sound and image is carved out of it.
+  `find_next_free_mem` is the allocation function: it returns the next free
+  pointer inside the pool. `free_mem` releases the pool at shutdown and
+  individual allocations are never freed, so do not `delete` or `free` a
+  pointer that came from it.
 - Rendering code contains hardcoded geometry and a 640-byte screen stride
   (for example, `&buffer[640 * y + x]`). Audit all buffer arithmetic before
-  changing resolution, screen width, or buffer layout constants.
+  changing resolution, screen width, or buffer layout constants. The level
+  buffer (`GAME_SCREEN_PTR`) is deliberately larger than the 640x480 view:
+  `reinit_game_screen_buffer` adds `TILE_WIDTH * 5` columns and
+  `TILE_HEIGHT * 20` rows so the diamond isometric tiles of the level are
+  drawn without black holes at the edges.
 - Every C++ port of an ASM routine documents the routine with the original
   hexadecimal address comment (for example `// 00401E39`) so the C++ code can
   be traced back to the disassembly and the IDA database.
@@ -166,6 +188,11 @@ GitHub Actions verify the other one on the pull request.
   no tabs.
 - Run clang-format only on C++ files you touched. Do not reformat the whole
   codebase, the ASM sources, generated data, or vendored libraries.
+- Keep `++` and `--` out of larger expressions: write them on their own line
+  after the variable name (`dst++;`, `src++;`, and the postfix form `row++` /
+  `i++` in `for` headers). Never fold them into a statement such as
+  `*dst++ = palette[*src++]` or `while (remaining--)`: the generated code is
+  the same, but the separate statements are much easier to read.
 - Keep fixed-width types (`int32_t`, `uint8_t`, ...) where the original data
   width matters; do not replace them with plain `int` or `long`.
 - C++17 is the baseline. Avoid newer language/library features unless both
