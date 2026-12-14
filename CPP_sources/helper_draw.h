@@ -12,7 +12,7 @@
 #endif
 
 #include "bedlam_draw.h" // ORIGINAL_GAME_WIDTH, the BIN row stride
-#include "helper.h"      // read_header_word, fill_buffer_with_zeros
+#include "helper.h"      // read_word_with_shift, fill_buffer_with_zeros
 
 // The image decoders of the BIN file format, ported from the ASM decoders of
 // draw_IMG_in_buffer (00401E39) and draw_tile (00401471). They are shared by
@@ -24,7 +24,7 @@
 // ORIGINAL_GAME_WIDTH bytes apart (the 0x280 stride of the original, not the
 // width of the wider GAME_SCREEN_PTR buffer).
 //
-// Like the hot helpers in helper.h (read_header_word) every decoder is inline:
+// Like the hot helpers in helper.h (read_word_with_shift) every decoder is inline:
 // each draw_* entry point calls one decoder per image on the per frame path,
 // and the definition must be in this header for bedlam_draw.cpp to inline it.
 
@@ -109,7 +109,7 @@ inline void draw_image_rle16_transparent(const uint8_t *src, uint8_t *dst, int h
         uint8_t *row_start = dst;
         while (true)
         {
-            const uint16_t command = read_header_word(src);
+            const uint16_t command = read_word_with_shift(src);
             const size_t length = command & RLE16_LENGTH_MASK;
             if (command & RLE16_SKIP)
             {
@@ -139,7 +139,7 @@ inline void draw_image_rle16_opaque(const uint8_t *src, uint8_t *dst, int height
         uint8_t *row_start = dst;
         while (true)
         {
-            const uint16_t command = read_header_word(src);
+            const uint16_t command = read_word_with_shift(src);
             const size_t length = command & RLE16_LENGTH_MASK;
             if (command & RLE16_SKIP)
             {
@@ -167,7 +167,7 @@ inline void draw_tile_rle16(const uint8_t *src, uint8_t *dst, int height, const 
         uint8_t *row_start = dst;
         while (true)
         {
-            const uint16_t command = read_header_word(src);
+            const uint16_t command = read_word_with_shift(src);
             const size_t length = command & RLE16_LENGTH_MASK;
             if (command & RLE16_SKIP)
             {
@@ -220,7 +220,7 @@ inline void draw_tile_rle16_no_palette(const uint8_t *src, uint8_t *dst, int hei
         uint8_t *row_start = dst;
         while (true)
         {
-            const uint16_t command = read_header_word(src);
+            const uint16_t command = read_word_with_shift(src);
             const size_t length = command & RLE16_LENGTH_MASK;
             if (command & RLE16_SKIP)
             {

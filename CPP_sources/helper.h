@@ -12,10 +12,10 @@ long get_file_size(FILE *fp);
 std::string to_lower(const std::string &str);
 std::string to_upper(const std::string &str);
 
-// Reads the 16 bit little-endian word used for the image header fields of the
-// BIN file format (image count, offsets, tile size and position words). The
-// RLE decoders call it for every command, so it stays inline.
-inline uint16_t read_header_word(const uint8_t *&ptr)
+// Reads the 16 bit little-endian word at ptr and advances ptr by two bytes.
+// The BIN image headers and the RLE command streams are sequences of such
+// words; the RLE decoders call it for every command, so it stays inline.
+inline uint16_t read_word_with_shift(const uint8_t *&ptr)
 {
     uint16_t value;
     memcpy(&value, ptr, sizeof(value));
